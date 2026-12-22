@@ -1,11 +1,20 @@
 using System.Diagnostics;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using ShopLite.Api.Catalog.Data;
 using ShopLite.Api.Catalog.Endpoints;
 using ShopLite.Api.Catalog.Options;
 using ShopLite.Api.Common;
 
+// =====================================================================================
+// ShopLite API: composition root.
+// Phase 1 (before Build): register services in the DI container.
+// Phase 2 (after Build):  build the middleware pipeline and map endpoints.
+// =====================================================================================
+
 var builder = WebApplication.CreateBuilder(args);
 
-// ---------- configuration / options (fail at startup on bad config, not on first request)
+// ---------- configuration / options (fail at startup on bad config, not on the first request)
 builder.Services.AddOptions<CatalogOptions>()
     .BindConfiguration(CatalogOptions.SectionName)
     .ValidateDataAnnotations()
@@ -13,13 +22,34 @@ builder.Services.AddOptions<CatalogOptions>()
     .ValidateOnStart();
 
 // ---------- infrastructure
-// T1.12: AddDbContext<CatalogDbContext>(...) goes here.
-builder.Services.AddSingleton(TimeProvider.System);   // .NET 8 built-in clock; tests can pass a fake TimeProvider
+// The connection string holds a password, so it comes from user-secrets (dev) or env vars, never appsettings.json:
+//   dotnet user-secrets set "ConnectionStrings:ShopLite" "Host=localhost;Port=5433;Database=shoplite;Username=shoplite;Password=<from .env>" --project src/ShopLite.Api
+builder.Services.AddDbContext<CatalogDbContext>(options =>
+{
+    var connectionString = builder.Configuration.GetConnectionString("ShopLite")
+        ?? throw new InvalidOperationException(
+            "Connection string 'ShopLite' is missing. Set it with dotnet user-secrets (see README).");
+
+    options
+        .UseNpgsql(connectionString, npgsql =>
+            // Each module keeps its own migrations history table in its own schema,
+            // so Catalog and Orders migrate independently (and can split into two databases in Week 3).
+            npgsql.MigrationsHistoryTable("__ef_migrations_history", CatalogDbContext.Schema))
+        .UseSnakeCaseNamingConvention();   // StockQuantity → stock_quantity (no quoting needed in raw SQL)
+});
+
+builder.Services.AddSingleton(TimeProvider.System);   // .NET 8 built-in clock (UTC); tests can pass a fake one
 
 // ---------- application services
 builder.Services.AddScoped<ICurrentUser, DemoCurrentUser>();   // Week 3: replaced by a JWT-based implementation
 
 // ---------- web concerns
+// Enums are sent as strings ("LowStock") instead of numbers (1), for both responses and Swagger's schema.
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
+    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));   // Swashbuckle reads these options
+
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = ctx =>
         ctx.ProblemDetails.Extensions["traceId"] = Activity.Current?.Id ?? ctx.HttpContext.TraceIdentifier);
@@ -27,9 +57,18 @@ builder.Services.AddExceptionHandler<ShopLiteExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new() { Title = "ShopLite API", Version = "v1" }));
-builder.Services.AddHealthChecks();   // T1.12: .AddDbContextCheck<CatalogDbContext>()
+
+// /health reports Unhealthy if PostgreSQL can't be reached.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<CatalogDbContext>();
 
 var app = builder.Build();
+
+// ---------- database (Development only: apply migrations + seed demo data)
+if (app.Environment.IsDevelopment())
+{
+    await app.InitializeCatalogDatabaseAsync();
+}
 
 // ---------- pipeline (order matters: exception handler first so it wraps everything)
 app.UseExceptionHandler();

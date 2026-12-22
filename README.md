@@ -29,14 +29,27 @@ Run `./setup.ps1` once to check / install these.
 
 ## Run locally
 
-> Filled in as each week lands. Must work from a clean clone.
+```powershell
+# 1. Local settings (once)
+copy .env.example .env                       # set POSTGRES_PASSWORD inside .env
+dotnet user-secrets set "ConnectionStrings:ShopLite" "Host=localhost;Port=5433;Database=shoplite;Username=shoplite;Password=<same as .env>" --project src/ShopLite.Api
 
-```bash
-# Week 1 (planned)
+# 2. Start PostgreSQL
 docker compose up -d postgres
-dotnet ef database update --project src/Catalog.Api
-dotnet run --project src/Catalog.Api
-# Swagger: https://localhost:<port>/swagger
+docker compose ps                            # wait until STATUS shows "healthy"
+
+# 3. Run the API (Development: applies migrations and seeds 5 categories + 50 products on startup)
+dotnet run --project src/ShopLite.Api
+```
+
+- Swagger UI: http://localhost:5080/swagger
+- Health: http://localhost:5080/health
+
+Database changes (developers):
+
+```powershell
+dotnet ef migrations add <Name> --project src/ShopLite.Api --context CatalogDbContext --output-dir Catalog/Data/Migrations
+dotnet ef database update --project src/ShopLite.Api --context CatalogDbContext
 ```
 
 ## Run tests

@@ -72,3 +72,7 @@ dotnet_diagnostic.IDE0005.severity = warning
 [tests/**.cs]
 # Test names like PlaceOrder_WhenStockInsufficient_ReturnsConflict use underscores on purpose
 dotnet_diagnostic.CA1707.severity = none
+
+[**/Migrations/*.cs]
+# EF Core generates these files; don't apply our style/analyzer rules to generated code
+generated_code = true

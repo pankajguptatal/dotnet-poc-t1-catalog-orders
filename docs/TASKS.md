@@ -55,16 +55,16 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 ### Tue 22 Dec: REST design + EF Core and PostgreSQL
 
 **Learn (2 h)**
-- [ ] T1.09 REST: resource naming, status codes (TRD §5.1), ProblemDetails, paging/filtering, OpenAPI. Skim the Microsoft REST API guidelines (collections, filtering, errors sections only).
-- [ ] T1.10 EF Core: DbContext, `IEntityTypeConfiguration<T>`, migrations, relationships, `AsNoTracking`, projections with `Select`, pagination, indexes. Skip: EF6, lazy-loading proxies, raw ADO.NET.
+- [x] T1.09 REST: resource naming, status codes (TRD §5.1), ProblemDetails, paging/filtering, OpenAPI. Skim the Microsoft REST API guidelines (collections, filtering, errors sections only).
+- [x] T1.10 EF Core: DbContext, `IEntityTypeConfiguration<T>`, migrations, relationships, `AsNoTracking`, projections with `Select`, pagination, indexes. Skip: EF6, lazy-loading proxies, raw ADO.NET.
 
 **Build (4 h)**
-- [ ] T1.11 `docker-compose.yml` with `postgres:16` (port 5432, named volume); dev password in user-secrets, not in the file (0.5 h)
-- [ ] T1.12 `CatalogDbContext` (schema `catalog`), entity configurations, snake_case naming, check constraints, `xmin` concurrency token, soft-delete query filter (1 h)
-- [ ] T1.13 First migration `InitialCatalog`; apply with `dotnet ef database update`; inspect tables in psql/pgAdmin (0.5 h)
-- [ ] T1.14 `SeedData`: 5 categories, 50 products incl. some stock 0 and ≤ 5 (0.5 h)
-- [ ] T1.15 `GET /api/products/{id}` and `GET /api/categories` (with product counts) via `MapGroup` (1 h) (US-03, US-06)
-- [ ] T1.16 Commit + push
+- [x] T1.11 `docker-compose.yml` with `postgres:16` (host port 5433 to avoid a local Windows Postgres, named volume); dev password in user-secrets, not in the file (0.5 h)
+- [x] T1.12 `CatalogDbContext` (schema `catalog`), entity configurations, snake_case naming, check constraints, `xmin` concurrency token, soft-delete query filter (1 h)
+- [x] T1.13 First migration `InitialCatalog`; apply with `dotnet ef database update`; inspect tables in psql/pgAdmin (0.5 h)
+- [x] T1.14 `SeedData`: 5 categories, 50 products incl. some stock 0 and ≤ 5 (0.5 h)
+- [x] T1.15 `GET /api/products/{id}` and `GET /api/categories` (with product counts) via `MapGroup` (1 h) (US-03, US-06)
+- [x] T1.16 Commit + push
 
 **End of day check:** product by id returns 200 / 404 ProblemDetails in Swagger.
 

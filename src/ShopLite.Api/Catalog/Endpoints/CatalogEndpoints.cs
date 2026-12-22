@@ -1,18 +1,31 @@
 namespace ShopLite.Api.Catalog.Endpoints;
 
-/// <summary>Maps the Catalog module's minimal API endpoints. Keeps Program.cs short.</summary>
+/// <summary>
+/// Entry point that maps every Catalog module endpoint. Program.cs calls only this one method,
+/// so Program.cs stays short and the Catalog module owns its own routes.
+/// </summary>
 public static class CatalogEndpoints
 {
+    /// <summary>
+    /// Creates the Catalog route groups and registers their endpoints.
+    /// </summary>
+    /// <param name="app">The application's endpoint builder (the <c>WebApplication</c>).</param>
+    /// <returns>The same builder, so calls can be chained.</returns>
+    /// <remarks>
+    /// A route group shares a URL prefix and settings (an OpenAPI tag now; in Week 3 also
+    /// <c>RequireAuthorization()</c> for admin-only endpoints) across all endpoints inside it.
+    /// </remarks>
     public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);
 
-        // Route groups share a prefix and OpenAPI tag. Endpoints arrive in:
-        //   T1.15  GET /api/products/{id}, GET /api/categories
-        //   T1.18  GET /api/products (search, filter, sort, paging)
-        //   T1.19+ POST / PUT / DELETE /api/products, POST /api/categories
-        _ = app.MapGroup("/api/products").WithTags("Products");
-        _ = app.MapGroup("/api/categories").WithTags("Categories");
+        app.MapGroup("/api/products")
+            .WithTags("Products")
+            .MapProductEndpoints();
+
+        app.MapGroup("/api/categories")
+            .WithTags("Categories")
+            .MapCategoryEndpoints();
 
         return app;
     }
