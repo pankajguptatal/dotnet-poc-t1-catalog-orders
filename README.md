@@ -12,6 +12,12 @@ Micro-frontends + microservices: .NET 8, ASP.NET Core, EF Core + PostgreSQL, Rea
 | 3 | Microservices + YARP gateway, JWT, Redis, Aspire, Module Federation | Fri 8 Jan 2027 | Not started |
 | 4 | OpenTelemetry, health checks, resilience, Docker Compose, CI | Fri 15 Jan 2027 | Not started |
 
+## Docs
+
+- [PRD](docs/PRD.md): what we build and why (user stories, acceptance criteria)
+- [TRD](docs/TRD.md): how we build it (architecture, data model, APIs, decisions)
+- [Task plan](docs/TASKS.md): day-by-day learn + build checklist
+
 ## Prerequisites
 
 - .NET SDK 8 or later (with the .NET 8 runtime)
@@ -45,7 +51,7 @@ dotnet test
 src/        .NET services (Catalog, Orders, Gateway, AppHost)
 tests/      unit + integration tests
 frontend/   React shell + remotes (Vite)
-docs/       architecture notes, diagrams, demo scripts
+docs/       PRD, TRD, task plan, demo scripts
 ```
 
 ## Working agreement
