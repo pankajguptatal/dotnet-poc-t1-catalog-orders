@@ -1,10 +1,14 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ShopLite.Api.Catalog.Data;
 using ShopLite.Api.Catalog.Endpoints;
 using ShopLite.Api.Catalog.Options;
+using ShopLite.Api.Catalog.Services;
 using ShopLite.Api.Common;
+using ShopLite.Api.Orders.Data;
+using ShopLite.Api.Orders.Services;
 
 // =====================================================================================
 // ShopLite API: composition root.
@@ -24,24 +28,31 @@ builder.Services.AddOptions<CatalogOptions>()
 // ---------- infrastructure
 // The connection string holds a password, so it comes from user-secrets (dev) or env vars, never appsettings.json:
 //   dotnet user-secrets set "ConnectionStrings:ShopLite" "Host=localhost;Port=5433;Database=shoplite;Username=shoplite;Password=<from .env>" --project src/ShopLite.Api
-builder.Services.AddDbContext<CatalogDbContext>(options =>
-{
-    var connectionString = builder.Configuration.GetConnectionString("ShopLite")
-        ?? throw new InvalidOperationException(
-            "Connection string 'ShopLite' is missing. Set it with dotnet user-secrets (see README).");
+var connectionString = builder.Configuration.GetConnectionString("ShopLite")
+    ?? throw new InvalidOperationException(
+        "Connection string 'ShopLite' is missing. Set it with dotnet user-secrets (see README).");
 
-    options
-        .UseNpgsql(connectionString, npgsql =>
-            // Each module keeps its own migrations history table in its own schema,
-            // so Catalog and Orders migrate independently (and can split into two databases in Week 3).
-            npgsql.MigrationsHistoryTable("__ef_migrations_history", CatalogDbContext.Schema))
-        .UseSnakeCaseNamingConvention();   // StockQuantity → stock_quantity (no quoting needed in raw SQL)
-});
+// Weeks 1–2: both modules share one database but use separate schemas, DbContexts and
+// migration history tables (ADR-001). In Week 3 each moves to its own service and database.
+builder.Services.AddDbContext<CatalogDbContext>(options => options
+    .UseNpgsql(connectionString, npgsql =>
+        npgsql.MigrationsHistoryTable("__ef_migrations_history", CatalogDbContext.Schema))
+    .UseSnakeCaseNamingConvention());   // StockQuantity → stock_quantity (no quoting needed in raw SQL)
+
+builder.Services.AddDbContext<OrdersDbContext>(options => options
+    .UseNpgsql(connectionString, npgsql =>
+        npgsql.MigrationsHistoryTable("__ef_migrations_history", OrdersDbContext.Schema))
+    .UseSnakeCaseNamingConvention());
 
 builder.Services.AddSingleton(TimeProvider.System);   // .NET 8 built-in clock (UTC); tests can pass a fake one
 
 // ---------- application services
 builder.Services.AddScoped<ICurrentUser, DemoCurrentUser>();   // Week 3: replaced by a JWT-based implementation
+builder.Services.AddScoped<StockService>();
+builder.Services.AddScoped<ICatalogClient, InProcessCatalogClient>();   // Week 3: HttpCatalogClient
+
+// Registers every FluentValidation validator in this project (CreateProductRequestValidator, ...).
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 // ---------- web concerns
 // Enums are sent as strings ("LowStock") instead of numbers (1), for both responses and Swagger's schema.
@@ -60,7 +71,8 @@ builder.Services.AddSwaggerGen(options =>
 
 // /health reports Unhealthy if PostgreSQL can't be reached.
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<CatalogDbContext>();
+    .AddDbContextCheck<CatalogDbContext>()
+    .AddDbContextCheck<OrdersDbContext>();
 
 var app = builder.Build();
 
@@ -68,6 +80,7 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     await app.InitializeCatalogDatabaseAsync();
+    await app.InitializeOrdersDatabaseAsync();
 }
 
 // ---------- pipeline (order matters: exception handler first so it wraps everything)

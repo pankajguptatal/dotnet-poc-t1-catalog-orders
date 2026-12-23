@@ -70,4 +70,15 @@ public sealed class ProductTests
         Assert.IsFalse(product.IsActive);
         Assert.AreEqual(later, product.UpdatedAt);
     }
+
+    [TestMethod]
+    [DataRow("kb-mech-001", true)]     // lower-case is fine: it gets upper-cased
+    [DataRow(" EL-1 ", true)]          // surrounding spaces ignored
+    [DataRow("ab", false)]             // too short
+    [DataRow("has space", false)]
+    [DataRow(null, false)]
+    public void IsValidSku_MatchesTheConstructorRule(string? sku, bool expected)
+    {
+        Assert.AreEqual(expected, Product.IsValidSku(sku));
+    }
 }

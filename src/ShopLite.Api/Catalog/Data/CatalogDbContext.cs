@@ -45,6 +45,9 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         // citext = case-insensitive text. Used for category names so "Books" and "books" count as duplicates.
         modelBuilder.HasPostgresExtension("citext");
 
+        // pg_trgm = trigram matching. Lets a GIN index speed up ILIKE '%term%' product search (T1.17).
+        modelBuilder.HasPostgresExtension("pg_trgm");
+
         // Apply only the configuration classes in Catalog/Data/Configurations.
         // The Orders module (Thursday) lives in the same assembly; its configurations must not leak in here.
         modelBuilder.ApplyConfigurationsFromAssembly(

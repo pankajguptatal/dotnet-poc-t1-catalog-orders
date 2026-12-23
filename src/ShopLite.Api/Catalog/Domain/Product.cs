@@ -18,6 +18,9 @@ public sealed partial class Product
     public const int MaxStock = 100_000;
     public const int LowStockThreshold = 5;
 
+    /// <summary>Allowed SKU format after upper-casing: 3–32 letters, digits or dashes.</summary>
+    public const string SkuRegexPattern = "^[A-Z0-9-]{3,32}$";
+
     public Product(
         string sku,
         string name,
@@ -79,6 +82,14 @@ public sealed partial class Product
         _ => StockStatus.InStock
     };
 
+    /// <summary>
+    /// True if <paramref name="sku"/> is a valid SKU (case-insensitive, surrounding spaces ignored).
+    /// Used by the request validator so the API and the entity apply exactly the same rule.
+    /// </summary>
+    public static bool IsValidSku(string? sku) =>
+        !string.IsNullOrWhiteSpace(sku) && SkuPattern().IsMatch(sku.Trim().ToUpperInvariant());
+
+    /// <summary>Trims and upper-cases a SKU, or throws if it is not valid.</summary>
     public static string NormalizeSku(string sku)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(sku);
@@ -146,6 +157,6 @@ public sealed partial class Product
             ? throw new ArgumentOutOfRangeException(nameof(stockQuantity), stockQuantity, $"Stock must be 0-{MaxStock}.")
             : stockQuantity;
 
-    [GeneratedRegex("^[A-Z0-9-]{3,32}$")]
+    [GeneratedRegex(SkuRegexPattern)]
     private static partial Regex SkuPattern();
 }

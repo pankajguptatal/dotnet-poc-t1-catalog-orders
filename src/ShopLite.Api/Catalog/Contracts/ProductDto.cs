@@ -28,4 +28,27 @@ public sealed record ProductDto(
     int StockQuantity,
     StockStatus StockStatus,
     CategoryRefDto Category,
-    string? ImageUrl);
+    string? ImageUrl)
+{
+    /// <summary>
+    /// Builds the DTO from an entity already in memory (used after creating a product).
+    /// Read endpoints don't use this: they project straight from the database with <c>Select</c>.
+    /// </summary>
+    /// <param name="product">The product entity.</param>
+    /// <param name="category">Its category (id and name).</param>
+    public static ProductDto FromEntity(Product product, CategoryRefDto category)
+    {
+        ArgumentNullException.ThrowIfNull(product);
+
+        return new ProductDto(
+            product.Id,
+            product.Sku,
+            product.Name,
+            product.Description,
+            product.Price,
+            product.StockQuantity,
+            product.StockStatus,
+            category,
+            product.ImageUrl);
+    }
+}

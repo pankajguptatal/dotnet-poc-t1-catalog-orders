@@ -71,14 +71,14 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 ### Wed 23 Dec: Catalog search, paging, create/update + Orders data
 
 **Learn (1 h)**
-- [ ] T1.17 EF Core query performance: `ToQueryString()`, `EXPLAIN ANALYZE`, `pg_trgm` index for `ILIKE '%x%'`; compare plans before/after the index.
+- [x] T1.17 EF Core query performance: `ToQueryString()`, `EXPLAIN ANALYZE`, `pg_trgm` index for `ILIKE '%x%'`; compare plans before/after the index.
 
 **Build (5 h)**
-- [ ] T1.18 `GET /api/products` with `search`, `categoryId`, `minPrice`, `maxPrice`, `sort`, `page`, `pageSize`; projection to `ProductSummaryDto`; `pg_trgm` index migration (1.5 h) (US-01, US-02)
-- [ ] T1.19 `POST /api/products` with FluentValidation endpoint filter; duplicate SKU → 409; 201 + Location (1 h) (US-04)
-- [ ] T1.20 `PUT` and `DELETE` (soft) `/api/products/{id}`; concurrency conflict → 409 via exception handler (1 h) (US-05, S: can slip to Week 3)
-- [ ] T1.21 Orders module data: `Order`, `OrderItem`, `OrderStatus`; `Order.Cancel()` / `ChangeStatus()` rules; `OrdersDbContext` (schema `orders`), migration (1 h)
-- [ ] T1.22 `StockService.Reserve/Release` with the atomic conditional `UPDATE` (TRD §6.1) + `ICatalogClient` / `InProcessCatalogClient` (0.5 h)
+- [x] T1.18 `GET /api/products` with `search`, `categoryId`, `minPrice`, `maxPrice`, `sort`, `page`, `pageSize`; projection to `ProductSummaryDto`; `pg_trgm` index migration (1.5 h) (US-01, US-02)
+- [x] T1.19 `POST /api/products` with FluentValidation endpoint filter; duplicate SKU → 409; 201 + Location (1 h) (US-04)
+- [ ] T1.20 ~~`PUT` and `DELETE` (soft) `/api/products/{id}`; concurrency conflict → 409~~ **Moved to Week 3** (S priority; protects the Thursday 12 PM PR) (US-05)
+- [x] T1.21 Orders module data: `Order`, `OrderItem`, `OrderStatus`; `Order.Cancel()` / `ChangeStatus()` rules; `OrdersDbContext` (schema `orders`), migration (1 h)
+- [x] T1.22 `StockService.Reserve/Release` with the atomic conditional `UPDATE` (TRD §6.1) + `ICatalogClient` / `InProcessCatalogClient` (0.5 h)
 
 **End of day check:** search "mouse" + category filter + page 2 works in Swagger; invalid create returns all field errors at once.
 

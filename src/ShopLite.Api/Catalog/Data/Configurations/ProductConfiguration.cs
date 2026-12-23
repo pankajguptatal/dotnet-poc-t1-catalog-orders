@@ -70,12 +70,17 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         // Speeds up the default product list (active products sorted by name).
         builder.HasIndex(p => new { p.IsActive, p.Name });
 
+        // Trigram (GIN) index: makes "name contains 'mou'" (ILIKE '%mou%') fast on large tables.
+        // A normal B-tree index can't help a pattern that starts with %.
+        builder.HasIndex(p => p.Name)
+            .HasMethod("gin")
+            .HasOperators("gin_trgm_ops")
+            .HasDatabaseName("ix_products_name_trgm");
+
         // Soft delete: every query on Products silently gets "WHERE is_active = true".
         // Admin screens that need inactive products call IgnoreQueryFilters().
         builder.HasQueryFilter(p => p.IsActive);
 
-        // Coming later:
-        //   T1.17 (Wed): trigram (GIN) index on name for fast ILIKE '%term%' search.
-        //   T1.20 (Wed): optimistic concurrency on PostgreSQL's xmin system column.
+        // Coming in Week 3 (moved from T1.20): optimistic concurrency on PostgreSQL's xmin system column.
     }
 }
