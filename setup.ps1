@@ -9,12 +9,15 @@
   .\setup.ps1
   .\setup.ps1 -Collaborators mentor-gh-user,vasantha-gh-user
   .\setup.ps1 -ToolsOnly
+  .\setup.ps1 -Owner talentica-org -GitEmail pankaj.gupta@talentica.com
 #>
 param(
     [string[]]$Collaborators = @(),
     [ValidateSet('private', 'public')]
     [string]$Visibility = 'private',
     [string]$RepoName = 'dotnet-poc-t1-catalog-orders',
+    [string]$Owner = '',          # GitHub org or user that should own the repo (default: signed-in gh user)
+    [string]$GitEmail = '',       # commit email for this repo only, e.g. company email
     [switch]$ToolsOnly
 )
 
@@ -24,6 +27,13 @@ Set-Location -Path $PSScriptRoot
 function Write-Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 function Write-Ok($msg)   { Write-Host "    [ok]      $msg" -ForegroundColor Green }
 function Write-Miss($msg) { Write-Host "    [missing] $msg" -ForegroundColor Yellow }
+
+function Invoke-Native([scriptblock]$Command) {
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try { & $Command 2>&1 | Out-Null; return ($LASTEXITCODE -eq 0) }
+    finally { $ErrorActionPreference = $old }
+}
 
 function Test-Command($name) { [bool](Get-Command $name -ErrorAction SilentlyContinue) }
 
@@ -85,8 +95,7 @@ else { Write-Miss 'Node.js 20+ LTS'; Install-WingetPackage 'OpenJS.NodeJS.LTS' '
 # Docker Desktop
 if (Test-Command 'docker') {
     Write-Ok "docker $(((docker --version) -split ' ')[2].TrimEnd(','))"
-    docker info *> $null
-    if ($LASTEXITCODE -ne 0) { Write-Host '    [note]    Docker is installed but not running. Start Docker Desktop before Week 1 Tuesday.' -ForegroundColor Yellow }
+    if (-not (Invoke-Native { docker info })) { Write-Host '    [note]    Docker is installed but not running. Start Docker Desktop before Week 1 Tuesday.' -ForegroundColor Yellow }
 }
 else {
     Write-Miss 'Docker Desktop'
@@ -102,24 +111,31 @@ if ($ToolsOnly) { Write-Host "`nTools check finished." -ForegroundColor Green; r
 
 # ---------------------------------------------------------------- git
 Write-Step 'Initialising git'
-if (-not (Test-Path '.git')) {
-    git init -b main | Out-Null
+if (-not (Test-Path '.git')) { git init -b main | Out-Null }
+if ($GitEmail) {
+    git config user.email $GitEmail
+    Write-Ok "commit email for this repo: $GitEmail"
+}
+if (-not (Invoke-Native { git rev-parse --verify HEAD })) {
     git add -A
     git commit -m 'chore: initial repo setup (README, PR template, editorconfig, gitignore, CLAUDE.md)' | Out-Null
     Write-Ok 'first commit on main'
-} else { Write-Ok '.git already exists, skipping init' }
+} elseif ($GitEmail -and ((git rev-list --count HEAD) -eq '1') -and ((git log -1 --format=%ae) -ne $GitEmail)) {
+    git commit --amend --reset-author --no-edit | Out-Null
+    Write-Ok "first commit re-authored as $GitEmail"
+} else { Write-Ok 'git already initialised' }
 
 # ---------------------------------------------------------------- GitHub
 Write-Step 'Creating GitHub repo'
-gh auth status *> $null
-if ($LASTEXITCODE -ne 0) { gh auth login --hostname github.com --git-protocol https --web }
-$owner = gh api user --jq .login
-$full  = "$owner/$RepoName"
+if (-not (Invoke-Native { gh auth status })) { gh auth login --hostname github.com --git-protocol https --web }
+$me = gh api user --jq .login
+Write-Ok "signed in to GitHub as $me"
+if (-not $Owner) { $Owner = $me }
+$full = "$Owner/$RepoName"
 
-gh repo view $full *> $null
-if ($LASTEXITCODE -eq 0) {
+if (Invoke-Native { gh repo view $full }) {
     Write-Ok "$full already exists"
-    if (-not ((git remote) -contains 'origin')) { git remote add origin "https://github.com/$full.git" }
+    if (-not (@(git remote) -contains 'origin')) { git remote add origin "https://github.com/$full.git" }
     git push -u origin main
 } else {
     gh repo create $full "--$Visibility" --source . --remote origin --push `
@@ -139,18 +155,16 @@ $protection = @{
 } | ConvertTo-Json -Depth 5
 $tmp = New-TemporaryFile
 Set-Content -Path $tmp -Value $protection -Encoding ascii
-gh api -X PUT "repos/$full/branches/main/protection" --input $tmp *> $null
-if ($LASTEXITCODE -eq 0) { Write-Ok 'main requires a pull request; force-push and delete blocked' }
+if (Invoke-Native { gh api -X PUT "repos/$full/branches/main/protection" --input $tmp }) { Write-Ok 'main requires a pull request; force-push and delete blocked' }
 else {
-    Write-Host '    [note]    GitHub refused branch protection. On a free account this only works for PUBLIC repos.' -ForegroundColor Yellow
+    Write-Host '    [note]    GitHub refused branch protection. Needs repo admin rights, and on a free plan only works for public repos.' -ForegroundColor Yellow
     Write-Host '              Either re-run with -Visibility public, upgrade to GitHub Pro, or ask your mentor about a company org.' -ForegroundColor Yellow
 }
 Remove-Item $tmp
 
 # ---------------------------------------------------------------- collaborators
 foreach ($user in $Collaborators) {
-    gh api -X PUT "repos/$full/collaborators/$user" -f permission=push *> $null
-    if ($LASTEXITCODE -eq 0) { Write-Ok "invited $user" } else { Write-Host "    [note]    could not invite $user" -ForegroundColor Yellow }
+    if (Invoke-Native { gh api -X PUT "repos/$full/collaborators/$user" -f permission=push }) { Write-Ok "invited $user" } else { Write-Host "    [note]    could not invite $user" -ForegroundColor Yellow }
 }
 if ($Collaborators.Count -eq 0) {
     Write-Host "    [todo]    add mentor + Vasantha: .\setup.ps1 -Collaborators <mentor>,<vasantha>  (safe to re-run)" -ForegroundColor Yellow
