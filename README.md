@@ -7,7 +7,7 @@ Micro-frontends + microservices: .NET 8, ASP.NET Core, EF Core + PostgreSQL, Rea
 
 | Week | Theme | Demo | Status |
 |---|---|---|---|
-| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | In progress |
+| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | Ready for review |
 | 2 | React + TS UI, RTK Query, end-to-end order flow | Thu 31 Dec 2026 | Not started |
 | 3 | Microservices + YARP gateway, JWT, Redis, Aspire, Module Federation | Fri 8 Jan 2027 | Not started |
 | 4 | OpenTelemetry, health checks, resilience, Docker Compose, CI | Fri 15 Jan 2027 | Not started |
@@ -42,14 +42,32 @@ docker compose ps                            # wait until STATUS shows "healthy"
 dotnet run --project src/ShopLite.Api
 ```
 
-- Swagger UI: http://localhost:5080/swagger
+- Swagger UI: http://localhost:5080/swagger (OpenAPI JSON: `/swagger/v1/swagger.json`)
 - Health: http://localhost:5080/health
+
+### Endpoints (Week 1)
+
+| Method | Route | What |
+|---|---|---|
+| GET | `/api/products?search&categoryId&minPrice&maxPrice&sort&page&pageSize` | Search, filter, sort, page |
+| GET | `/api/products/{id}` | Product details |
+| POST | `/api/products` | Create product (400 validation, 409 duplicate SKU) |
+| GET | `/api/categories` | Categories with product counts |
+| POST | `/api/orders` | Place order (404 unknown product, 409 insufficient stock) |
+| GET | `/api/orders` | My orders, newest first |
+| GET | `/api/orders/{id}` | One of my orders |
+| POST | `/api/orders/{id}/cancel` | Cancel a Pending order (stock is released) |
 
 Database changes (developers):
 
 ```powershell
+# Catalog module
 dotnet ef migrations add <Name> --project src/ShopLite.Api --context CatalogDbContext --output-dir Catalog/Data/Migrations
+# Orders module
+dotnet ef migrations add <Name> --project src/ShopLite.Api --context OrdersDbContext --output-dir Orders/Data/Migrations
+# apply (also happens automatically on startup in Development)
 dotnet ef database update --project src/ShopLite.Api --context CatalogDbContext
+dotnet ef database update --project src/ShopLite.Api --context OrdersDbContext
 ```
 
 ## Run tests

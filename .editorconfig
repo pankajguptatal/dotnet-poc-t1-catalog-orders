@@ -72,6 +72,9 @@ dotnet_diagnostic.IDE0005.severity = warning
 [tests/**.cs]
 # Test names like PlaceOrder_WhenStockInsufficient_ReturnsConflict use underscores on purpose
 dotnet_diagnostic.CA1707.severity = none
+# Test classes dispose their fields in [TestCleanup]; MSTest manages the class lifetime
+dotnet_diagnostic.CA1001.severity = none
+dotnet_diagnostic.CA2000.severity = none
 
 [**/Migrations/*.cs]
 # EF Core generates these files; don't apply our style/analyzer rules to generated code

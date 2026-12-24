@@ -6,7 +6,8 @@
   </PropertyGroup>
 
   <ItemGroup Label="Web API">
-    <PackageReference Include="Swashbuckle.AspNetCore" />
+    <PackageReference Include="FastEndpoints" />
+    <PackageReference Include="FastEndpoints.Swagger" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
   </ItemGroup>

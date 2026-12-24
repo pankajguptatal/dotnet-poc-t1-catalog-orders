@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using FastEndpoints;
+using FastEndpoints.Swagger;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using ShopLite.Api.Catalog.Data;
@@ -50,24 +52,40 @@ builder.Services.AddSingleton(TimeProvider.System);   // .NET 8 built-in clock (
 builder.Services.AddScoped<ICurrentUser, DemoCurrentUser>();   // Week 3: replaced by a JWT-based implementation
 builder.Services.AddScoped<StockService>();
 builder.Services.AddScoped<ICatalogClient, InProcessCatalogClient>();   // Week 3: HttpCatalogClient
+builder.Services.AddSingleton<IOrderNumberGenerator, OrderNumberGenerator>();
+builder.Services.AddScoped<OrderService>();
 
 // Registers every FluentValidation validator in this project (CreateProductRequestValidator, ...).
 builder.Services.AddValidatorsFromAssemblyContaining<Program>();
 
 // ---------- web concerns
-// Enums are sent as strings ("LowStock") instead of numbers (1), for both responses and Swagger's schema.
+// Enums are sent as strings ("LowStock") instead of numbers (1) in every JSON response.
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
-    o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));   // Swashbuckle reads these options
+
+// FastEndpoints (Orders module): finds every Endpoint<,> and Validator<> class in this project.
+builder.Services.AddFastEndpoints();
 
 builder.Services.AddProblemDetails(options =>
     options.CustomizeProblemDetails = ctx =>
         ctx.ProblemDetails.Extensions["traceId"] = Activity.Current?.Id ?? ctx.HttpContext.TraceIdentifier);
 builder.Services.AddExceptionHandler<ShopLiteExceptionHandler>();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
-    options.SwaggerDoc("v1", new() { Title = "ShopLite API", Version = "v1" }));
+builder.Services.AddEndpointsApiExplorer();   // lets the OpenAPI generator see the minimal API (Catalog) endpoints
+
+// OpenAPI document + Swagger UI via FastEndpoints.Swagger (NSwag). Unlike Swashbuckle, it documents
+// BOTH FastEndpoints (Orders) and minimal APIs (Catalog). JSON at /swagger/v1/swagger.json (used in Week 2).
+builder.Services.SwaggerDocument(options =>
+{
+    options.DocumentSettings = settings =>
+    {
+        settings.DocumentName = "v1";
+        settings.Title = "ShopLite API";
+        settings.Version = "v1";
+    };
+    options.ShortSchemaNames = true;           // "ProductDto" instead of "ShopLite.Api.Catalog.Contracts.ProductDto"
+    options.AutoTagPathSegmentIndex = 0;       // use our explicit tags (Products, Categories, Orders)
+    options.SerializerSettings = serializer => serializer.Converters.Add(new JsonStringEnumConverter());
+});
 
 // /health reports Unhealthy if PostgreSQL can't be reached.
 builder.Services.AddHealthChecks()
@@ -87,20 +105,46 @@ if (app.Environment.IsDevelopment())
 app.UseExceptionHandler();
 app.UseStatusCodePages();   // bare 404/405 responses get a ProblemDetails body
 
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
-else
+if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
     app.UseHttpsRedirection();   // dev runs on plain http:5080 so the Vite proxy (Week 2) can call it
 }
 
 // ---------- endpoints
-app.MapCatalogEndpoints();
+app.MapCatalogEndpoints();   // minimal APIs: /api/products, /api/categories
+
+// FastEndpoints: /api/orders...
+app.UseFastEndpoints(config =>
+{
+    config.Endpoints.RoutePrefix = "api";
+    config.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
+
+    // Return validation errors in the SAME shape as the Catalog endpoints (ASP.NET ValidationProblemDetails:
+    // { title, status, errors: { "items[0].quantity": ["..."] }, traceId }) so the UI handles one format.
+    config.Errors.ProducesMetadataType = typeof(HttpValidationProblemDetails);
+    config.Errors.ResponseBuilder = (failures, httpContext, statusCode) =>
+    {
+        var errors = failures
+            .GroupBy(failure => failure.PropertyName)
+            .ToDictionary(group => group.Key, group => group.Select(failure => failure.ErrorMessage).ToArray());
+
+        var problem = new HttpValidationProblemDetails(errors)
+        {
+            Title = "One or more validation errors occurred.",
+            Status = statusCode
+        };
+        problem.Extensions["traceId"] = Activity.Current?.Id ?? httpContext.TraceIdentifier;
+        return problem;
+    };
+});
+
 app.MapHealthChecks("/health");
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwaggerGen();   // Swagger UI at /swagger (after UseFastEndpoints, as FastEndpoints.Swagger requires)
+}
 
 await app.RunAsync();
 

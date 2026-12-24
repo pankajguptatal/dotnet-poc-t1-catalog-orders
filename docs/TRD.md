@@ -21,7 +21,7 @@ the decision records; read those before a demo, because "why" questions are a qu
 | Orders API style | **FastEndpoints** (REPR pattern: Request, Endpoint, Response) | 1 |
 | Validation | FluentValidation (built into FastEndpoints; endpoint filter for minimal APIs) | 1 |
 | Data | EF Core 8 + Npgsql, PostgreSQL 16 | 1 |
-| API docs | OpenAPI via Swashbuckle (minimal APIs) + FastEndpoints.Swagger, Swagger UI | 1 |
+| API docs | OpenAPI via **FastEndpoints.Swagger (NSwag)**: documents both minimal APIs and FastEndpoints (Swashbuckle can't see FastEndpoints), Swagger UI | 1 |
 | Unit tests | MSTest + NSubstitute (+ FluentAssertions or Shouldly optional) | 1 |
 | Front end | React 18 + TypeScript, Vite, React Router | 2 |
 | State / data | Redux Toolkit (cart slice) + RTK Query (server data) with `@rtk-query/codegen-openapi` | 2 |
