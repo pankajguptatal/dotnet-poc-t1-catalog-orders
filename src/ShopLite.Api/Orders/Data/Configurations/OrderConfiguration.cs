@@ -23,7 +23,9 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.OrderNumber)
             .HasMaxLength(Order.OrderNumberMaxLength)
             .IsRequired();
-        builder.HasIndex(o => o.OrderNumber).IsUnique();
+        builder.HasIndex(o => o.OrderNumber)
+            .IsUnique()
+            .HasDatabaseName("ix_orders_order_number");
 
         builder.Property(o => o.CustomerId)
             .HasMaxLength(Order.CustomerIdMaxLength)
@@ -44,7 +46,8 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         // "My orders, newest first" (US-09): customer_id ascending, created_at DEScending.
         builder.HasIndex(o => new { o.CustomerId, o.CreatedAt })
-            .IsDescending(false, true);
+            .IsDescending(false, true)
+            .HasDatabaseName("ix_orders_customer_id_created_at");
 
         // One order has many items. Items can't exist without their order, so deleting an order
         // deletes its items (Cascade is right here, unlike Category → Products).

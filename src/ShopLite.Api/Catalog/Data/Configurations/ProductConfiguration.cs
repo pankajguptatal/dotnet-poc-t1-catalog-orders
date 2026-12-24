@@ -33,7 +33,9 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 
         // The only thing that truly prevents duplicate SKUs: two requests can pass validation at the
         // same moment, but the database lets only one insert win (the other gets error 23505 → 409).
-        builder.HasIndex(p => p.Sku).IsUnique();
+        builder.HasIndex(p => p.Sku)
+            .IsUnique()
+            .HasDatabaseName("ix_products_sku");
 
         builder.Property(p => p.Name)
             .HasMaxLength(Product.NameMaxLength)
@@ -65,10 +67,12 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .OnDelete(DeleteBehavior.Restrict);
 
         // Speeds up "filter by category" and the product count per category.
-        builder.HasIndex(p => p.CategoryId);
+        builder.HasIndex(p => p.CategoryId)
+            .HasDatabaseName("ix_products_category_id");
 
         // Speeds up the default product list (active products sorted by name).
-        builder.HasIndex(p => new { p.IsActive, p.Name });
+        builder.HasIndex(p => new { p.IsActive, p.Name })
+            .HasDatabaseName("ix_products_is_active_name");
 
         // Trigram (GIN) index: makes "name contains 'mou'" (ILIKE '%mou%') fast on large tables.
         // A normal B-tree index can't help a pattern that starts with %.

@@ -32,7 +32,9 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
             .IsRequired();
 
         // Two categories cannot share a name ("Books" vs "books" counts as the same, thanks to citext).
-        builder.HasIndex(c => c.Name).IsUnique();
+        builder.HasIndex(c => c.Name)
+            .IsUnique()
+            .HasDatabaseName("ix_categories_name");
 
         builder.Property(c => c.CreatedAt).IsRequired();
     }

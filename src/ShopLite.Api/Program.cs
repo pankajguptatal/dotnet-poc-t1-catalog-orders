@@ -55,8 +55,12 @@ builder.Services.AddScoped<ICatalogClient, InProcessCatalogClient>();   // Week 
 builder.Services.AddSingleton<IOrderNumberGenerator, OrderNumberGenerator>();
 builder.Services.AddScoped<OrderService>();
 
-// Registers every FluentValidation validator in this project (CreateProductRequestValidator, ...).
-builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+// Registers the FluentValidation validators used by minimal APIs (Catalog), as scoped services.
+// FastEndpoints validators (classes deriving from FastEndpoints.Validator<T>) are SKIPPED here:
+// FastEndpoints creates and caches those itself as singletons. Registering them as scoped too makes
+// FastEndpoints fail with "Cannot resolve scoped service ... from root provider".
+builder.Services.AddValidatorsFromAssemblyContaining<Program>(
+    filter: scan => !IsFastEndpointsValidator(scan.ValidatorType));
 
 // ---------- web concerns
 // Enums are sent as strings ("LowStock") instead of numbers (1) in every JSON response.
@@ -147,6 +151,20 @@ if (app.Environment.IsDevelopment())
 }
 
 await app.RunAsync();
+
+// True if the type derives from FastEndpoints.Validator<T> (FastEndpoints manages those validators itself).
+static bool IsFastEndpointsValidator(Type type)
+{
+    for (var current = type.BaseType; current is not null; current = current.BaseType)
+    {
+        if (current.IsGenericType && current.GetGenericTypeDefinition() == typeof(FastEndpoints.Validator<>))
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
 
 // Exposed so WebApplicationFactory<Program> can host the app in integration tests (Week 3).
 // It must live in the global namespace to match the compiler-generated top-level Program class.

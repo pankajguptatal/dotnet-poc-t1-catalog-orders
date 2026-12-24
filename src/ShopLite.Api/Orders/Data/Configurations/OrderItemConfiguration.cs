@@ -23,10 +23,15 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.HasKey(i => i.Id);
         builder.Property(i => i.Id).ValueGeneratedNever();
 
+        // Index on the foreign key to orders (EF would create it anyway; named explicitly for maintainability).
+        builder.HasIndex(i => i.OrderId)
+            .HasDatabaseName("ix_order_items_order_id");
+
         // No foreign key to catalog.products: different module (Week 3: different database).
         // The index still helps "which orders contain product X?" questions.
         builder.Property(i => i.ProductId).IsRequired();
-        builder.HasIndex(i => i.ProductId);
+        builder.HasIndex(i => i.ProductId)
+            .HasDatabaseName("ix_order_items_product_id");
 
         // Snapshots: same limits as the Catalog's columns.
         builder.Property(i => i.Sku).HasMaxLength(32).IsRequired();
