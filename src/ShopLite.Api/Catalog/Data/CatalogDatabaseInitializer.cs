@@ -36,5 +36,6 @@ public static class CatalogDatabaseInitializer
 
         await CatalogSeeder.SeedAsync(db, timeProvider, cancellationToken);
         await CatalogBulkSeeder.SeedAsync(db, options.GeneratedProductCount, timeProvider.GetUtcNow(), cancellationToken);
+        await ProductImageSeeder.SeedAsync(db, timeProvider.GetUtcNow(), cancellationToken);
     }
 }
