@@ -130,10 +130,10 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.07 Vite: env vars (`import.meta.env`), proxy, build output. React Router: routes, nested layouts, `useParams`, `useSearchParams`, `useNavigate`. Skip: SSR / framework mode.
 
 **Build (4.5 h)**
-- [ ] T2.08 Routes: `/` (products), `/products/:id`, `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/admin/products/new`, `/admin/products/:id/edit`, `*` (not found) (1 h)
-- [ ] T2.09 Filters in the URL (`?search=&categoryId=&sort=&page=`) so a filtered page can be shared/refreshed; pager component (1.5 h) (US-02)
-- [ ] T2.10 Product detail page with 404 state (1 h) (US-03)
-- [ ] T2.11 Loading, empty and error components used on every page (1 h)
+- [x] T2.08 Routes: `/` (products), `/products/:id`, `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/admin/products/new`, `/admin/products/:id/edit`, `*` (not found) (1 h)
+- [x] T2.09 Filters in the URL (`?search=&categoryId=&sort=&page=`) so a filtered page can be shared/refreshed; pager component (1.5 h) (US-02)
+- [x] T2.10 Product detail page with 404 state (1 h) (US-03)
+- [x] T2.11 Loading, empty and error components used on every page (1 h)
 
 ### Wed 30 Dec: Redux Toolkit + RTK Query + generated client
 

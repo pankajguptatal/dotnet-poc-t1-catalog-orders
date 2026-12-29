@@ -1,23 +1,24 @@
-import type { ReactNode } from 'react';
+import { Link, Outlet } from 'react-router';
 import { SearchBox } from './SearchBox';
 
-type LayoutProps = {
-  onSearch: (term: string) => void;
-  children: ReactNode; // whatever is placed between <Layout> and </Layout>
-};
-
-export function Layout({ onSearch, children }: LayoutProps) {
+export function Layout() {
   return (
     <>
       <header className="site-header">
-        <a className="logo" href="/">
+        {/* <Link> changes the URL without reloading the page; <a href> would restart the whole app. */}
+        <Link className="logo" to="/">
           ShopLite
-        </a>
-        <SearchBox onSearch={onSearch} />
-        {/* Placeholder: Wednesday (T2.14) shows the real count from the cart slice. */}
-        <span className="cart-badge">Cart (0)</span>
+        </Link>
+        <SearchBox />
+        <nav className="site-nav">
+          <Link to="/orders">My orders</Link>
+          {/* Wednesday (T2.14) shows the real count from the cart slice. */}
+          <Link to="/cart">Cart (0)</Link>
+        </nav>
       </header>
-      <main>{children}</main>
+      <main>
+        <Outlet />
+      </main>
     </>
   );
 }
