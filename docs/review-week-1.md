@@ -67,3 +67,11 @@ What this shows:
 | Last page | 105.9 / 122.2 | 109.2 / 145.3 |
 
 Only the two searches are explained by the index. Treat the other differences as normal variation between runs.
+
+## Found later while building the Week 2 UI
+
+- **`?page=abc` returned 500 in Development; now 400.** `ShopLiteExceptionHandler` didn't recognise ASP.NET's
+  `BadHttpRequestException`. Broken JSON sent to `POST /api/products` had the same problem.
+- **Every generated "Mouse" was out of stock.** The stock pattern repeated in step with the product type. New
+  databases are correct. If you already seeded the 2,000 products, reset with `docker compose down -v` (this also
+  deletes local orders), because the seeder never changes existing products.

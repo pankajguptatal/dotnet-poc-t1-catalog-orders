@@ -39,7 +39,7 @@ public sealed class CatalogBulkSeederTests
     [TestMethod]
     public async Task SeedAsync_CreatesEveryStockStatus()
     {
-        await CatalogBulkSeeder.SeedAsync(_db, 20, Now, CancellationToken.None);
+        await CatalogBulkSeeder.SeedAsync(_db, 100, Now, CancellationToken.None);
 
         var quantities = await _db.Products
             .Where(p => p.Sku.StartsWith("GEN-"))
@@ -48,5 +48,20 @@ public sealed class CatalogBulkSeederTests
         var statuses = quantities.Select(Product.GetStockStatus).Distinct().ToList();
 
         CollectionAssert.AreEquivalent(Enum.GetValues<StockStatus>(), statuses);
+    }
+
+    [TestMethod]
+    public async Task SeedAsync_GivesEveryItemBothInStockAndOutOfStockProducts()
+    {
+        await CatalogBulkSeeder.SeedAsync(_db, 2000, Now, CancellationToken.None);
+
+        var products = await _db.Products.Where(p => p.Sku.StartsWith("GEN-")).ToListAsync();
+
+        // "Premium Gel Pen 123" → "Gel Pen"
+        foreach (var item in products.GroupBy(p => string.Join(' ', p.Name.Split(' ')[1..^1])))
+        {
+            Assert.IsTrue(item.Any(p => p.StockQuantity > 0), $"Every {item.Key} is out of stock");
+            Assert.IsTrue(item.Any(p => p.StockQuantity == 0), $"No {item.Key} is out of stock");
+        }
     }
 }

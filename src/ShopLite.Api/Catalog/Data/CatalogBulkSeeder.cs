@@ -81,11 +81,13 @@ public static class CatalogBulkSeeder
         var item = items[number / ItemsByCategory.Count % items.Length];
         var style = Styles[number / 7 % Styles.Length];
 
-        // Of every 10 products: one is out of stock, one is low (1-5), the rest have plenty.
-        var stock = (number % 10) switch
+        // One product in 10 is out of stock, one is low (1-5), the rest have plenty.
+        // Dividing by 30 first keeps stock independent of category and item, which repeat every 25 or 30
+        // numbers. With "number % 10", every generated Mouse was out of stock.
+        var stock = (number / 30 % 10) switch
         {
             0 => 0,
-            1 => 1 + (number / 10 % Product.LowStockThreshold),
+            1 => 1 + (number / 7 % Product.LowStockThreshold),
             _ => 10 + (number % 190)
         };
 
