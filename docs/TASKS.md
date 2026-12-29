@@ -119,10 +119,10 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.02 React + TypeScript: typing props, events, `useState<T>`, discriminated unions for loading/error/data. Skip: class components, CRA, Next.js.
 
 **Build (3.5 h)**
-- [ ] T2.03 `npm create vite@latest shop-web -- --template react-ts` in `frontend/`; ESLint + Prettier; strict TS (0.5 h)
-- [ ] T2.04 Layout: header (logo, search box, cart badge), main area (1 h)
-- [ ] T2.05 Product list page with a temporary `fetch` to `/api/products` (replaced Wednesday); `ProductCard` with price formatting (`Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`) and stock status (1.5 h) (US-01)
-- [ ] T2.06 Vite dev proxy `/api` → `http://localhost:5080` (0.5 h)
+- [x] T2.03 `npm create vite@latest shop-web -- --template react-ts` in `frontend/`; ESLint + Prettier; strict TS (0.5 h)
+- [x] T2.04 Layout: header (logo, search box, cart badge), main area (1 h)
+- [x] T2.05 Product list page with a temporary `fetch` to `/api/products` (replaced Wednesday); `ProductCard` with price formatting (`Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`) and stock status (1.5 h) (US-01)
+- [x] T2.06 Vite dev proxy `/api` → `http://localhost:5080` (0.5 h)
 
 ### Tue 29 Dec: Vite + React Router
 

@@ -8,7 +8,7 @@ Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, Re
 | Week | Theme | Demo | Status |
 |---|---|---|---|
 | 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | Ready for review |
-| 2 | React + TS UI, RTK Query, end-to-end order flow | Thu 31 Dec 2026 | Not started |
+| 2 | React + TS UI, RTK Query, end-to-end order flow | Thu 31 Dec 2026 | In progress |
 | 3 | Microservices + YARP gateway, JWT, Redis, Aspire, Module Federation | Fri 8 Jan 2027 | Not started |
 | 4 | OpenTelemetry, health checks, resilience, Docker Compose, CI | Fri 15 Jan 2027 | Not started |
 
@@ -47,6 +47,14 @@ dotnet run --project src/ShopLite.Api
 
 - Swagger UI: http://localhost:5080/swagger (OpenAPI JSON: `/swagger/v1/swagger.json`)
 - Health: http://localhost:5080/health
+
+Then start the UI in a second terminal:
+
+```powershell
+cd frontend/shop-web
+npm install
+npm run dev                                  # http://localhost:5173 (forwards /api to the API on 5080)
+```
 
 ### Endpoints (Week 1)
 

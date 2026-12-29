@@ -18,4 +18,5 @@ Ground rule 6: AI tools are allowed, but every line must be explainable. This lo
 
 | Date | Task(s) | Files | What the AI did | What I did |
 |---|---|---|---|---|
+| 29 Dec | T2.03–T2.06 (Monday's work, one day late) | `frontend/shop-web/*` | Scaffolded the Vite app (React 18, TypeScript 6.0, ESLint + Prettier), wrote layout, search box, product list and dev proxy; checked it in a headless browser | _To fill in after review_ |
 | 29 Dec | Week 1 review feedback | `CatalogBulkSeeder.cs`, `CatalogBulkSeederTests.cs`, `CatalogOptions.cs`, `CatalogDatabaseInitializer.cs`, `Directory.*.props`, `AddProductSkuTrigramIndex`, `scripts/update-claude-cost.mjs`, `docs/review-week-1.md`, `docs/claude-cost.md`, `docs/fastendpoints-vs-minimal-apis.md` | Wrote the bulk seeder and docs, measured latency, moved the solution to .NET 10, added the SKU search index and the cost script | _To fill in after review_ |
