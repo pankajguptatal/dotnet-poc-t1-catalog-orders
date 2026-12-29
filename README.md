@@ -19,6 +19,7 @@ Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, Re
 - [Task plan](docs/TASKS.md): day-by-day learn + build checklist
 - [Week 1 review](docs/review-week-1.md): reviewer questions, answers and latency measurements
 - [Choosing an API framework](docs/fastendpoints-vs-minimal-apis.md): minimal APIs, FastEndpoints, controllers and others
+- [Week 2 demo script](docs/demo-week-2.md)
 - [Claude cost](docs/claude-cost.md): daily and weekly AI cost, updated automatically
 
 ## Prerequisites
@@ -54,8 +55,17 @@ Then start the UI in a second terminal:
 cd frontend/shop-web
 npm install
 npm run dev                                  # http://localhost:5173 (forwards /api to the API on 5080)
-npm run codegen                              # after an API change: regenerate the client (API must be running)
 ```
+
+After changing the API, run `npm run codegen` (with the API running) to generate the typed client again.
+
+### What it looks like
+
+| Search and add to cart | Not enough stock at checkout |
+|---|---|
+| ![Product list with search results](docs/images/week2-products.png) | ![Checkout naming the product that is short](docs/images/week2-not-enough-stock.png) |
+
+![My orders](docs/images/week2-my-orders.png)
 
 ### Endpoints (Week 1)
 
@@ -84,8 +94,10 @@ dotnet ef database update --project src/ShopLite.Api --context OrdersDbContext
 
 ## Run tests
 
-```bash
-dotnet test
+```powershell
+dotnet test                                  # API
+cd frontend/shop-web
+npm test                                     # UI (needs no API or database)
 ```
 
 ## Repository layout

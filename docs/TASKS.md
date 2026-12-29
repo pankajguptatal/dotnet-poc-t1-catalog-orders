@@ -155,18 +155,18 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.18 Vitest + RTL: query by role/label, `userEvent`, `findBy*` for async; MSW request handlers. Skip: snapshot-only tests, Enzyme, Cypress.
 
 **Build (2.5 h)**
-- [ ] T2.19 Test setup: `renderWithProviders` (store + router), MSW server in `setupTests.ts` (0.5 h)
-- [ ] T2.20 Tests (4+): (1.5 h)
+- [x] T2.19 Test setup: `renderWithProviders` (store + router), MSW server in `setupTests.ts` (0.5 h)
+- [x] T2.20 Tests (4+): (1.5 h)
   - product list renders items from the API
   - typing in search calls the API with `search=` (debounced)
   - "Add to cart" updates the cart badge
   - checkout shows the "insufficient stock" message on a 409
   - (bonus) out-of-stock product has a disabled Add button
-- [ ] T2.21 README: frontend run steps, `npm test`, screenshots (0.5 h)
+- [x] T2.21 README: frontend run steps, `npm test`, screenshots (0.5 h)
 
 **PR (by 12 PM)**
 - [ ] T2.22 PR "Week 2: React UI end to end"; Tracker updated; review Vasantha's PR
-- [ ] T2.23 `docs/demo-week-2.md`: browse → search/filter → detail → add 2 items → checkout → My orders → cancel; admin creates a product and it appears; run `npm test`
+- [x] T2.23 `docs/demo-week-2.md`: browse → search/filter → detail → add 2 items → checkout → My orders → cancel; admin creates a product and it appears; run `npm test`
 
 ---
 
