@@ -9,7 +9,7 @@ with migrations, seed data and unit tests. Tasks T1.03–T1.30 in `docs/TASKS.md
 - Catalog: `GET /api/products` (search, category/price filters, sort, paging), `GET /api/products/{id}`,
   `POST /api/products` (validation, 409 duplicate SKU), `GET /api/categories` (with counts)
 - Orders: `POST /api/orders`, `GET /api/orders`, `GET /api/orders/{id}`, `POST /api/orders/{id}/cancel`
-- Postgres 16 in Docker; EF Core 8 migrations: `InitialCatalog`, `AddProductNameTrigramIndex`, `InitialOrders`
+- Postgres 16 in Docker; EF Core 10 migrations: `InitialCatalog`, `AddProductNameTrigramIndex`, `AddProductSkuTrigramIndex`, `InitialOrders`
 
 ## Why / design notes
 - **Modular monolith** (ADR-001): Catalog and Orders have separate schemas, DbContexts and migration

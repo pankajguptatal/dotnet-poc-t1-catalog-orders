@@ -24,7 +24,7 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 ## Week 0: Head start (done before 21 Dec)
 
 - [x] T0.01 Create repo, PR template, `.editorconfig`, `.gitignore`, README skeleton, `CLAUDE.md`
-- [x] T0.02 Tools: .NET SDK + .NET 8 runtime, Node, Docker, gh, `dotnet-ef`
+- [x] T0.02 Tools: .NET SDK + .NET 10 runtime, Node, Docker, gh, `dotnet-ef`
 - [x] T0.03 Push repo, create `feature/week1-catalog-api`
 - [x] T0.04 Write PRD, TRD, TASKS (this file); commit to the feature branch
 - [ ] T0.05 Mentor + Vasantha added as collaborators; ask mentor PRD §7 open questions (repo org, Pub/Sub stretch)
@@ -46,7 +46,7 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [x] T1.03 Solution `ShopLite.slnx`/`.sln`; projects `src/ShopLite.Api`, `tests/ShopLite.UnitTests` (MSTest) (0.5 h)
 - [x] T1.04 `Directory.Packages.props` (central package versions); add EF Core, Npgsql, FluentValidation, Swashbuckle, FastEndpoints, NSubstitute (0.5 h)
 - [x] T1.05 `Program.cs`: ProblemDetails + exception handler, Swagger, health check `/health`, request logging, options classes with `ValidateOnStart` (1 h)
-- [x] T1.06 `Common/`: `PagedResult<T>`, `ICurrentUser` (returns `demo-shopper`), clock via .NET 8's built-in `TimeProvider` instead of a custom `IClock` (0.5 h)
+- [x] T1.06 `Common/`: `PagedResult<T>`, `ICurrentUser` (returns `demo-shopper`), clock via .NET's built-in `TimeProvider` instead of a custom `IClock` (0.5 h)
 - [x] T1.07 Domain: `Category`, `Product` (constructor enforces invariants: price > 0, stock ≥ 0, SKU upper-case) (0.5 h)
 - [x] T1.08 Commit: `chore: solution skeleton` / `feat(catalog): domain model` (0.5 h)
 
@@ -85,23 +85,23 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 ### Thu 24 Dec (AM): FastEndpoints Orders + unit tests → PR 12 PM
 
 **Learn (0.5 h)**
-- [ ] T1.23 FastEndpoints basics: `Endpoint<TRequest, TResponse>`, `Configure()`, validators, `Send.*` helpers. Note differences from minimal APIs as you go (for ADR-003).
+- [x] T1.23 FastEndpoints basics: `Endpoint<TRequest, TResponse>`, `Configure()`, validators, `Send.*` helpers. Note differences from minimal APIs as you go (for ADR-003).
 
 **Build (3 h)**
-- [ ] T1.24 FastEndpoints: `POST /api/orders` (US-08), `GET /api/orders` (US-09), `GET /api/orders/{id}` (US-09), `POST /api/orders/{id}/cancel` (US-10, S) (1.5 h)
-- [ ] T1.25 Unit tests (MSTest + NSubstitute), at least: (1 h)
+- [x] T1.24 FastEndpoints: `POST /api/orders` (US-08), `GET /api/orders` (US-09), `GET /api/orders/{id}` (US-09), `POST /api/orders/{id}/cancel` (US-10, S) (1.5 h)
+- [x] T1.25 Unit tests (MSTest + NSubstitute), at least: (1 h)
   - `Order_Cancel_WhenPending_SetsCancelled`
   - `Order_Cancel_WhenShipped_Throws` (or returns error)
   - `PlaceOrder_WhenStockInsufficient_ReturnsConflict` (substituted `ICatalogClient`)
   - `PlaceOrder_UsesCatalogPrices_NotClientPrices`
   - `CreateProductValidator_RejectsNegativePrice`
-- [ ] T1.26 README: prerequisites, run steps (compose → migrate → run → Swagger URL), test command; Swagger screenshot (0.5 h)
+- [x] T1.26 README: prerequisites, run steps (compose → migrate → run → Swagger URL), test command; Swagger screenshot (0.5 h)
 
 **PR (by 12 PM)**
-- [ ] T1.27 Open PR "Week 1: Catalog + Orders API" using the template; note AI-assisted parts; request Vasantha's review
+- [x] T1.27 Open PR "Week 1: Catalog + Orders API" using the template; note AI-assisted parts; request Vasantha's review
 - [ ] T1.28 Trainee Tracker: status, PR link
 - [ ] T1.29 Review Vasantha's Week 1 PR (3+ comments)
-- [ ] T1.30 Demo prep: `docs/demo-week-1.md` (10 min): clean clone → compose up → run → Swagger: search, create product (validation error then success), place order, out-of-stock 409, cancel → tests green
+- [x] T1.30 *(Demo held Mon 28 Dec; feedback and answers in [review-week-1.md](review-week-1.md).)* Demo prep: `docs/demo-week-1.md` (10 min): clean clone → compose up → run → Swagger: search, create product (validation error then success), place order, out-of-stock 409, cancel → tests green
 
 **Week 1 stretch (only if ahead):** `docs/fastendpoints-vs-minimal-apis.md` comparison table.
 
@@ -190,7 +190,7 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 ### Tue 5 Jan: .NET Aspire
 
 **Learn (1.5 h)**
-- [ ] T3.07 What is Aspire: AppHost, resources, references, service discovery, ServiceDefaults, dashboard. Check which Aspire version supports `net8.0` service projects (TRD §12). Skip: Aspire cloud deployment.
+- [ ] T3.07 What is Aspire: AppHost, resources, references, service discovery, ServiceDefaults, dashboard. Check which Aspire version supports `net10.0` service projects (TRD §12). Skip: Aspire cloud deployment.
 
 **Build (4.5 h)**
 - [ ] T3.08 `ShopLite.AppHost`: Postgres with `catalogdb` + `ordersdb`, Redis, catalog, orders (references catalog), gateway, frontend (npm app) (2 h)

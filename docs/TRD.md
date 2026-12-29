@@ -16,11 +16,11 @@ the decision records; read those before a demo, because "why" questions are a qu
 
 | Layer | Choice | Week |
 |---|---|---|
-| Runtime | .NET 8 (`net8.0`), C# latest, nullable on, warnings as errors | 1 |
+| Runtime | .NET 10 (`net10.0`), C# latest, nullable on, warnings as errors | 1 |
 | Catalog API style | ASP.NET Core **minimal APIs** with route groups | 1 |
 | Orders API style | **FastEndpoints** (REPR pattern: Request, Endpoint, Response) | 1 |
 | Validation | FluentValidation (built into FastEndpoints; endpoint filter for minimal APIs) | 1 |
-| Data | EF Core 8 + Npgsql, PostgreSQL 16 | 1 |
+| Data | EF Core 10 + Npgsql, PostgreSQL 16 | 1 |
 | API docs | OpenAPI via **FastEndpoints.Swagger (NSwag)**: documents both minimal APIs and FastEndpoints (Swashbuckle can't see FastEndpoints), Swagger UI | 1 |
 | Unit tests | MSTest + NSubstitute (+ FluentAssertions or Shouldly optional) | 1 |
 | Front end | React 18 + TypeScript, Vite, React Router | 2 |
@@ -228,6 +228,7 @@ erDiagram
 | `ux_product_sku` unique | SKU lookups and uniqueness |
 | `ix_product_category_id` | Category filter |
 | `ix_product_name_trgm` GIN (`pg_trgm`) | Fast `ILIKE '%term%'` search (learning: read the plan with `EXPLAIN ANALYZE` before/after) |
+| `ix_products_sku_trgm` GIN (`pg_trgm`) | Same for SKU. Search is `name OR sku`, so PostgreSQL needs an index on both sides |
 | `ix_product_active_name` on (`is_active`, `name`) | Default sorted list |
 | `ux_category_name` unique on `lower(name)` | Case-insensitive unique category |
 | `ix_order_customer_created` on (`customer_id`, `created_at desc`) | "My orders" newest first |
@@ -237,7 +238,8 @@ erDiagram
 
 `SeedData` runs at startup in Development only, if the tables are empty: 5 categories
 (Electronics, Books, Home & Kitchen, Sports, Stationery) and 50 products with a few at stock 0 and
-a few at stock ≤ 5 so every stock status shows in the demo.
+a few at stock ≤ 5 so every stock status shows in the demo. `CatalogBulkSeeder` then tops up generated
+products to `Catalog:GeneratedProductCount` (2,000 in Development) for realistic paging and latency.
 
 ---
 
@@ -550,6 +552,11 @@ hand-written fetch code (the plan's "skip").
 **ADR-008 Money as `decimal` / `numeric(10,2)`, single currency.**
 Floating point cannot represent money exactly. Single currency keeps the scope small.
 
+**ADR-009 .NET 10 instead of .NET 8 (29 Dec 2026).**
+Context: the plan names .NET 8, but its support ended on 10 Nov 2026 (Week 1 review). Decision: target
+.NET 10 (LTS, supported until 14 Nov 2028); not .NET 11, which has the same end date but is only weeks old.
+Consequence: only versions changed, no C# code. `YamlDotNet` is pinned to a version without a known vulnerability.
+
 ---
 
 ## 11. Local development
@@ -569,6 +576,6 @@ Floating point cannot represent money exactly. Single currency keeps the scope s
 |---|---|---|
 | Weeks 1 and 2 are short (holidays; PR due Thu 12 PM) | Scope slips | Must-haves only in those weeks; S/C stories move to Week 3 |
 | Module Federation with Vite is the least mature piece | Week 3 demo at risk | Time-box a spike Thursday morning; fallback: shell loads remote via plain dynamic `import()` from its served URL |
-| Aspire version vs `net8.0` projects | Build issues | Check the Aspire version's support matrix on Week 3 Tuesday morning; AppHost may target a newer TFM than the services |
+| Aspire version vs `net10.0` projects | Build issues | Check the Aspire version's support matrix on Week 3 Tuesday morning; AppHost may target a newer TFM than the services |
 | Testcontainers needs Docker running in CI | Integration tests fail in CI | GitHub-hosted Ubuntu runners have Docker; run integration tests on `ubuntu-latest` |
 | AI-generated code not understood | Low "Understanding" score | Note AI-assisted parts in each PR; re-read and annotate before demo |

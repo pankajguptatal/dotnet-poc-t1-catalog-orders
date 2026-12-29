@@ -17,7 +17,7 @@ ShopLite is a **training POC**, not a real store. Its job is to give a realistic
 in which to practise the stack named in two job descriptions (Infinx .NET Developer and Full Stack
 Engineer, React + .NET, GCP):
 
-- a .NET 8 backend that starts as one API and is **split into microservices** in Week 3,
+- a .NET 10 backend that starts as one API and is **split into microservices** in Week 3,
 - a React + TypeScript front end that is **split into micro-frontends** in Week 3,
 - the production concerns around them: auth, caching, observability, containers and CI.
 
@@ -127,7 +127,7 @@ Priority: **M** = must have for that week's demo, **S** = should have, **C** = c
 
 - List all categories with product counts (shopper and admin).
 - Create a category: name 2–80 chars, unique (case-insensitive), duplicate → **409**.
-- Seed data provides at least 5 categories and 50 products.
+- Seed data provides at least 5 categories and 2,000 products (50 hand-written, the rest generated; Week 1 review).
 
 ### 4.2 Cart (front end only)
 

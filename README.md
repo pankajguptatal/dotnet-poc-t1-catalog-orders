@@ -1,7 +1,7 @@
 # ShopLite: Product Catalog & Orders
 
 Training POC for the 4-week .NET Trainee Program (Trainee 1: Pankaj Gupta).
-Micro-frontends + microservices: .NET 8, ASP.NET Core, EF Core + PostgreSQL, React 18 + TypeScript, Redis, .NET Aspire, Docker, GitHub Actions.
+Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, React 18 + TypeScript, Redis, .NET Aspire, Docker, GitHub Actions.
 
 ## Status
 
@@ -17,10 +17,13 @@ Micro-frontends + microservices: .NET 8, ASP.NET Core, EF Core + PostgreSQL, Rea
 - [PRD](docs/PRD.md): what we build and why (user stories, acceptance criteria)
 - [TRD](docs/TRD.md): how we build it (architecture, data model, APIs, decisions)
 - [Task plan](docs/TASKS.md): day-by-day learn + build checklist
+- [Week 1 review](docs/review-week-1.md): reviewer questions, answers and latency measurements
+- [Choosing an API framework](docs/fastendpoints-vs-minimal-apis.md): minimal APIs, FastEndpoints, controllers and others
+- [Claude cost](docs/claude-cost.md): daily and weekly AI cost, updated automatically
 
 ## Prerequisites
 
-- .NET SDK 8 or later (with the .NET 8 runtime)
+- .NET SDK 10 or later (with the .NET 10 runtime)
 - Node.js LTS
 - Docker Desktop
 - Git + GitHub CLI
@@ -38,7 +41,7 @@ dotnet user-secrets set "ConnectionStrings:ShopLite" "Host=localhost;Port=5433;D
 docker compose up -d postgres
 docker compose ps                            # wait until STATUS shows "healthy"
 
-# 3. Run the API (Development: applies migrations and seeds 5 categories + 50 products on startup)
+# 3. Run the API (Development: applies migrations and seeds 5 categories + 2,050 products on startup)
 dotnet run --project src/ShopLite.Api
 ```
 
