@@ -24,6 +24,9 @@ public sealed partial class ShopLiteExceptionHandler(
 
         var (status, title) = exception switch
         {
+            // ASP.NET could not read the request: "?page=abc", broken JSON, a body that is too large...
+            // The exception carries the right 4xx status. (Thrown in Development; elsewhere ASP.NET answers 400 itself.)
+            BadHttpRequestException badRequest => (badRequest.StatusCode, "Invalid request"),
             ArgumentException => (StatusCodes.Status400BadRequest, "Invalid request"),   // a domain invariant was broken
             // T1.20: DbUpdateConcurrencyException => (409, "The resource was changed by someone else")
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred")
