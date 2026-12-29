@@ -1,3 +1,5 @@
+import type { GetProductsApiArg } from '../../api/shopApi.generated';
+
 /** The filters kept in the URL, with the same names as the API's query parameters. */
 export type ProductFilterName = 'search' | 'categoryId' | 'sort';
 
@@ -17,21 +19,16 @@ export function withFilter(
   return params;
 }
 
-/** Builds the API address from the page's URL. Unknown parameters are ignored. */
-export function toProductsUrl(searchParams: URLSearchParams): string {
-  const query = new URLSearchParams();
-  for (const name of ['search', 'categoryId', 'sort']) {
-    const value = searchParams.get(name);
-    if (value) {
-      query.set(name, value);
-    }
-  }
-
+/** Turns the page's URL into the arguments of the products query. Unknown parameters are ignored. */
+export function toProductsQuery(searchParams: URLSearchParams): GetProductsApiArg {
   // Anyone can edit the URL, so "?page=abc" or "?page=-1" falls back to page 1.
   const page = Number(searchParams.get('page'));
-  if (Number.isInteger(page) && page > 1) {
-    query.set('page', String(page));
-  }
 
-  return `/api/products?${query}`;
+  // undefined values are not sent. "||" and not "??", so an empty "?search=" counts as missing too.
+  return {
+    search: searchParams.get('search') || undefined,
+    categoryId: searchParams.get('categoryId') || undefined,
+    sort: searchParams.get('sort') || undefined,
+    page: Number.isInteger(page) && page > 1 ? page : undefined,
+  };
 }

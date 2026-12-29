@@ -1,8 +1,13 @@
 import { Route, Routes } from 'react-router';
-import { ComingSoon } from './components/ComingSoon';
 import { Layout } from './components/Layout';
 import { NotFoundPage } from './components/NotFoundPage';
+import { CartPage } from './features/cart/CartPage';
+import { CheckoutPage } from './features/orders/CheckoutPage';
+import { MyOrdersPage } from './features/orders/MyOrdersPage';
+import { OrderConfirmationPage } from './features/orders/OrderConfirmationPage';
+import { OrderDetailPage } from './features/orders/OrderDetailPage';
 import { ProductDetailPage } from './features/products/ProductDetailPage';
+import { ProductForm } from './features/products/ProductForm';
 import { ProductListPage } from './features/products/ProductListPage';
 
 export function App() {
@@ -12,12 +17,12 @@ export function App() {
       <Route element={<Layout />}>
         <Route index element={<ProductListPage />} />
         <Route path="products/:id" element={<ProductDetailPage />} />
-        <Route path="cart" element={<ComingSoon title="Cart" />} />
-        <Route path="checkout" element={<ComingSoon title="Checkout" />} />
-        <Route path="orders" element={<ComingSoon title="My orders" />} />
-        <Route path="orders/:id" element={<ComingSoon title="Order details" />} />
-        <Route path="admin/products/new" element={<ComingSoon title="New product" />} />
-        <Route path="admin/products/:id/edit" element={<ComingSoon title="Edit product" />} />
+        <Route path="cart" element={<CartPage />} />
+        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="orders" element={<MyOrdersPage />} />
+        <Route path="orders/:id" element={<OrderDetailPage />} />
+        <Route path="orders/:id/confirmation" element={<OrderConfirmationPage />} />
+        <Route path="admin/products/new" element={<ProductForm />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

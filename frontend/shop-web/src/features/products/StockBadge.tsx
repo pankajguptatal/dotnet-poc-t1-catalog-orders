@@ -1,4 +1,4 @@
-import type { StockStatus } from '../../api/types';
+import type { StockStatus } from '../../api/shopApi.generated';
 
 type StockBadgeProps = {
   status: StockStatus;

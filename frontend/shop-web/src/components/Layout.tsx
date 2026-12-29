@@ -1,4 +1,5 @@
 import { Link, Outlet } from 'react-router';
+import { CartBadge } from '../features/cart/CartBadge';
 import { SearchBox } from './SearchBox';
 
 export function Layout() {
@@ -12,8 +13,8 @@ export function Layout() {
         <SearchBox />
         <nav className="site-nav">
           <Link to="/orders">My orders</Link>
-          {/* Wednesday (T2.14) shows the real count from the cart slice. */}
-          <Link to="/cart">Cart (0)</Link>
+          <Link to="/admin/products/new">New product</Link>
+          <CartBadge />
         </nav>
       </header>
       <main>

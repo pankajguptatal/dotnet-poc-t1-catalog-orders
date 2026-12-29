@@ -1,0 +1,10 @@
+{
+  "schemaFile": "http://localhost:5080/swagger/v1/swagger.json",
+  "apiFile": "./src/api/emptyApi.ts",
+  "apiImport": "emptyApi",
+  "outputFile": "./src/api/shopApi.generated.ts",
+  "exportName": "generatedApi",
+  "hooks": true,
+  "tag": true,
+  "encodePathParams": true
+}

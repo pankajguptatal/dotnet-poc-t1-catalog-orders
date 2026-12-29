@@ -171,7 +171,106 @@ main {
   margin-right: 1rem;
 }
 
+/* Buttons */
+.button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: #fff;
+  text-decoration: none;
+  cursor: pointer;
+  background: #1e3a5f;
+  border: 1px solid #1e3a5f;
+  border-radius: 4px;
+}
+
+.button-secondary {
+  color: #1e3a5f;
+  background: #fff;
+}
+
+.button:disabled {
+  color: #52606d;
+  cursor: not-allowed;
+  background: #e4e7eb;
+  border-color: #cbd2d9;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* Tables: cart and orders */
+.table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.table th,
+.table td {
+  padding: 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #d9e0e7;
+}
+
+.table .number {
+  text-align: right;
+}
+
+.hint {
+  color: #52606d;
+}
+
+/* Forms */
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 480px;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field input,
+.field select,
+.field textarea {
+  padding: 0.5rem;
+  font: inherit;
+  border: 1px solid #9aa5b1;
+  border-radius: 4px;
+}
+
+.field [aria-invalid='true'] {
+  border-color: #8a1c1c;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #8a1c1c;
+}
+
 /* Messages */
+.alert {
+  padding: 1rem;
+  margin-bottom: 1rem;
+  color: #8a1c1c;
+  background: #fde4e4;
+  border-radius: 4px;
+}
+
+/* Old data shown while new data loads */
+.refreshing {
+  opacity: 0.6;
+}
+
 .message {
   padding: 2rem;
   text-align: center;
