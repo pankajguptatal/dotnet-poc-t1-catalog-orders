@@ -66,25 +66,25 @@ else { Write-Miss 'git'; Install-WingetPackage 'Git.Git' 'Git' }
 if (Test-Command 'gh') { Write-Ok "gh $(((gh --version) | Select-Object -First 1) -replace 'gh version ','')" }
 else { Write-Miss 'GitHub CLI'; Install-WingetPackage 'GitHub.cli' 'GitHub CLI' }
 
-# .NET SDK (8 or later)
+# .NET SDK (10 or later)
 $sdkOk = $false
 if (Test-Command 'dotnet') {
     $sdks = @(dotnet --list-sdks) | ForEach-Object { [int](($_ -split '\.')[0]) }
-    $sdkOk = ($sdks | Where-Object { $_ -ge 8 }).Count -gt 0
+    $sdkOk = ($sdks | Where-Object { $_ -ge 10 }).Count -gt 0
 }
 if ($sdkOk) { Write-Ok ".NET SDK $((dotnet --version))" }
-else { Write-Miss '.NET SDK 8+'; Install-WingetPackage 'Microsoft.DotNet.SDK.8' '.NET 8 SDK' }
+else { Write-Miss '.NET SDK 10+'; Install-WingetPackage 'Microsoft.DotNet.SDK.10' '.NET 10 SDK' }
 
-# .NET 8 runtimes (the project targets net8.0; a newer SDK alone can build but not run/test it)
+# .NET 10 runtimes (the project targets net10.0; a newer SDK alone can build but not run/test it)
 $runtimes = @(dotnet --list-runtimes)
-if ($runtimes -match '^Microsoft\.NETCore\.App 8\.') { Write-Ok '.NET 8 runtime' }
-else { Write-Miss '.NET 8 runtime'; Install-WingetPackage 'Microsoft.DotNet.Runtime.8' '.NET 8 Runtime' }
-if ($runtimes -match '^Microsoft\.AspNetCore\.App 8\.') { Write-Ok 'ASP.NET Core 8 runtime' }
-else { Write-Miss 'ASP.NET Core 8 runtime'; Install-WingetPackage 'Microsoft.DotNet.AspNetCore.8' 'ASP.NET Core 8 Runtime' }
+if ($runtimes -match '^Microsoft\.NETCore\.App 10\.') { Write-Ok '.NET 10 runtime' }
+else { Write-Miss '.NET 10 runtime'; Install-WingetPackage 'Microsoft.DotNet.Runtime.10' '.NET 10 Runtime' }
+if ($runtimes -match '^Microsoft\.AspNetCore\.App 10\.') { Write-Ok 'ASP.NET Core 10 runtime' }
+else { Write-Miss 'ASP.NET Core 10 runtime'; Install-WingetPackage 'Microsoft.DotNet.AspNetCore.10' 'ASP.NET Core 10 Runtime' }
 
 # dotnet-ef global tool
 if ((dotnet tool list -g) -match 'dotnet-ef') { Write-Ok 'dotnet-ef' }
-else { Write-Miss 'dotnet-ef'; dotnet tool install --global dotnet-ef --version 8.* }
+else { Write-Miss 'dotnet-ef'; dotnet tool install --global dotnet-ef --version 10.* }
 
 # Node.js LTS (20+)
 $nodeOk = $false
@@ -139,7 +139,7 @@ if (Invoke-Native { gh repo view $full }) {
     git push -u origin main
 } else {
     gh repo create $full "--$Visibility" --source . --remote origin --push `
-        --description 'ShopLite: Product Catalog & Orders: .NET 8 + React micro-frontends/microservices training POC'
+        --description 'ShopLite: Product Catalog & Orders: .NET 10 + React micro-frontends/microservices training POC'
     Write-Ok "created https://github.com/$full ($Visibility)"
 }
 

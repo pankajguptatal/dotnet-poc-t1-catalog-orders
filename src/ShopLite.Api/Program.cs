@@ -46,7 +46,7 @@ builder.Services.AddDbContext<OrdersDbContext>(options => options
         npgsql.MigrationsHistoryTable("__ef_migrations_history", OrdersDbContext.Schema))
     .UseSnakeCaseNamingConvention());
 
-builder.Services.AddSingleton(TimeProvider.System);   // .NET 8 built-in clock (UTC); tests can pass a fake one
+builder.Services.AddSingleton(TimeProvider.System);   // .NET built-in clock (UTC); tests can pass a fake one
 
 // ---------- application services
 builder.Services.AddScoped<ICurrentUser, DemoCurrentUser>();   // Week 3: replaced by a JWT-based implementation
