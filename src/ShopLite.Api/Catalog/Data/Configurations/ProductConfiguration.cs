@@ -81,6 +81,14 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasOperators("gin_trgm_ops")
             .HasDatabaseName("ix_products_name_trgm");
 
+        // Search is "name OR sku", and PostgreSQL can only use indexes for an OR if BOTH sides have one.
+        // Without this index the whole table is read (128 ms → 8 ms at 100,000 products, Week 1 review).
+        // The second argument names the index in the EF model: needed because sku already has a (unique) index.
+        builder.HasIndex(p => p.Sku, "ix_products_sku_trgm")
+            .HasMethod("gin")
+            .HasOperators("gin_trgm_ops")
+            .HasDatabaseName("ix_products_sku_trgm");
+
         // Soft delete: every query on Products silently gets "WHERE is_active = true".
         // Admin screens that need inactive products call IgnoreQueryFilters().
         builder.HasQueryFilter(p => p.IsActive);

@@ -18,7 +18,7 @@ namespace ShopLite.Api.Catalog.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("catalog")
-                .HasAnnotation("ProductVersion", "8.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "citext");
@@ -121,6 +121,12 @@ namespace ShopLite.Api.Catalog.Data.Migrations
 
                     b.HasIndex("IsActive", "Name")
                         .HasDatabaseName("ix_products_is_active_name");
+
+                    b.HasIndex(new[] { "Sku" }, "ix_products_sku_trgm")
+                        .HasDatabaseName("ix_products_sku_trgm");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex(new[] { "Sku" }, "ix_products_sku_trgm"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex(new[] { "Sku" }, "ix_products_sku_trgm"), new[] { "gin_trgm_ops" });
 
                     b.ToTable("products", "catalog", t =>
                         {

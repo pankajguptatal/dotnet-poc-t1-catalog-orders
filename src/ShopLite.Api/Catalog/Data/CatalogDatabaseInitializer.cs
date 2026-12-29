@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using ShopLite.Api.Catalog.Options;
 
 namespace ShopLite.Api.Catalog.Data;
 
@@ -26,11 +28,13 @@ public static class CatalogDatabaseInitializer
         await using var scope = app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
         var timeProvider = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+        var options = scope.ServiceProvider.GetRequiredService<IOptions<CatalogOptions>>().Value;
 
         // Creates the schema/tables if missing, or applies any newer migrations.
         // Same effect as running "dotnet ef database update" by hand.
         await db.Database.MigrateAsync(cancellationToken);
 
         await CatalogSeeder.SeedAsync(db, timeProvider, cancellationToken);
+        await CatalogBulkSeeder.SeedAsync(db, options.GeneratedProductCount, timeProvider.GetUtcNow(), cancellationToken);
     }
 }

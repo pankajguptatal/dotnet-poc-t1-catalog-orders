@@ -12,4 +12,8 @@ public sealed class CatalogOptions
 
     [Range(1, 100)]
     public int MaxPageSize { get; init; } = 50;
+
+    /// <summary>Generated products added at startup in Development, on top of the 50 demo products.</summary>
+    [Range(0, 100_000)]
+    public int GeneratedProductCount { get; init; }
 }
