@@ -54,6 +54,7 @@ Then start the UI in a second terminal:
 cd frontend/shop-web
 npm install
 npm run dev                                  # http://localhost:5173 (forwards /api to the API on 5080)
+npm run codegen                              # after an API change: regenerate the client (API must be running)
 ```
 
 ### Endpoints (Week 1)

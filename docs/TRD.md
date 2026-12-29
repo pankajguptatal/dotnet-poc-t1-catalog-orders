@@ -472,18 +472,18 @@ have succeeded; the `orderReference` in the request makes a retry detectable (id
 ```
 src/
   app/            store.ts, hooks.ts (typed useAppDispatch/useAppSelector)
-  api/            emptyApi.ts, shopApi.generated.ts (RTK Query codegen from OpenAPI)
+  api/            emptyApi.ts, shopApi.generated.ts (RTK Query codegen from OpenAPI), shopApi.ts (our tag rules), errors.ts
   features/
     products/     ProductListPage, ProductDetailPage, ProductCard, ProductFilters, ProductForm (admin)
-    cart/         cartSlice.ts, CartPage, CartBadge
+    cart/         cartSlice.ts, cartStorage.ts, CartPage, CartBadge, AddToCartButton
     orders/       CheckoutPage, OrderConfirmationPage, MyOrdersPage, OrderDetailPage
   components/     Layout, Pager, Spinner, ErrorMessage, Money
   test/           msw handlers, render helper with store + router
 ```
 
 - **Server data in RTK Query, client state in a slice.** Products and orders are never copied into Redux slices; only the cart is.
-- Cache tags: `Product` (list + id), `Order`. Creating/editing a product invalidates `Product` so lists refresh; placing an order invalidates `Order` and `Product` (stock changed).
-- Generated client: `npm run codegen` reads `http://localhost:5080/swagger/v1/swagger.json` and writes typed hooks such as `useGetApiProductsQuery`. Re-run after API changes.
+- Cache tags: `Products`, `Orders`, `Categories`. Creating a product invalidates `Products` and `Categories` so lists refresh; placing or cancelling an order invalidates `Orders` and `Products` (stock changed).
+- Generated client: `npm run codegen` reads `http://localhost:5080/swagger/v1/swagger.json` and writes typed hooks such as `useGetProductsQuery`. Re-run after API changes.
 - Vite dev proxy: `/api` → `http://localhost:5080`, so no CORS in development.
 - Cart persisted to `localStorage` with a small store subscriber.
 - Know the TanStack Query equivalent: `useQuery({ queryKey: ['products', filters], queryFn })` ≈ RTK Query endpoint; `invalidateQueries` ≈ tag invalidation.

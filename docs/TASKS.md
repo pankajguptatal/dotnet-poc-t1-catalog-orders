@@ -141,11 +141,11 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.12 RTK quick start: `configureStore`, `createSlice`, typed hooks. RTK Query: `createApi`, queries vs mutations, `providesTags` / `invalidatesTags`. Read the TanStack Query overview to know the equivalent. Skip: legacy Redux, sagas.
 
 **Build (4.5 h)**
-- [ ] T2.13 `@rtk-query/codegen-openapi` config; `npm run codegen` from the API's swagger.json; replace Monday's `fetch` with generated hooks (1 h)
-- [ ] T2.14 Cart slice: add, change quantity, remove, clear; persisted to localStorage; cart page with totals (1 h) (US-07)
-- [ ] T2.15 Checkout → `POST /api/orders`; show 409 shortages clearly; confirmation page with order number; clear cart (1 h) (US-08)
-- [ ] T2.16 My orders list + order detail + cancel button (0.5 h) (US-09, US-10)
-- [ ] T2.17 Admin create/edit product form with server validation errors shown per field (1 h) (US-04, US-05)
+- [x] T2.13 `@rtk-query/codegen-openapi` config; `npm run codegen` from the API's swagger.json; replace Monday's `fetch` with generated hooks (1 h)
+- [x] T2.14 Cart slice: add, change quantity, remove, clear; persisted to localStorage; cart page with totals (1 h) (US-07)
+- [x] T2.15 Checkout → `POST /api/orders`; show 409 shortages clearly; confirmation page with order number; clear cart (1 h) (US-08)
+- [x] T2.16 My orders list + order detail + cancel button (0.5 h) (US-09, US-10)
+- [x] T2.17 Admin create/edit product form with server validation errors shown per field (1 h) (US-04). **Create only:** edit moves to Week 3 with its API (T1.20, US-05)
 
 **End of day check:** full flow works by hand; creating a product makes it appear in the list without a refresh (tag invalidation).
 
