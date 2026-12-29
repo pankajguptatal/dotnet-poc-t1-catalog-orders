@@ -4,7 +4,8 @@ import { withFilter, type ProductFilterName } from './filterParams';
 
 export function ProductFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: categories, isError } = useGetCategoriesQuery();
+  const { data: categories = [], isError } = useGetCategoriesQuery();
+  const selectedId = searchParams.get('categoryId') ?? '';
 
   // No useState here: the URL is the state, so a filtered page can be refreshed, shared or bookmarked.
   function changeFilter(name: ProductFilterName, value: string) {
@@ -13,20 +14,19 @@ export function ProductFilters() {
 
   return (
     <div className="product-filters">
-      <label>
-        Category
-        <select
-          value={searchParams.get('categoryId') ?? ''}
-          onChange={(event) => changeFilter('categoryId', event.target.value)}
-        >
-          <option value="">All categories</option>
-          {categories?.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name} ({category.productCount})
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="chips" role="group" aria-label="Category">
+        {[{ id: '', name: 'All' }, ...categories].map((category) => (
+          <button
+            key={category.id}
+            type="button"
+            className="chip"
+            aria-pressed={category.id === selectedId}
+            onClick={() => changeFilter('categoryId', category.id)}
+          >
+            {category.name}
+          </button>
+        ))}
+      </div>
       <label>
         Sort by
         <select

@@ -3,9 +3,11 @@ import { getErrorMessage, getHttpStatus } from '../../api/errors';
 import { useCancelOrderMutation, useGetOrderByIdQuery } from '../../api/shopApi';
 import { DateTime } from '../../components/DateTime';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { Icon } from '../../components/Icon';
 import { Money } from '../../components/Money';
 import { NotFoundPage } from '../../components/NotFoundPage';
 import { Spinner } from '../../components/Spinner';
+import { OrderStatusBadge } from './OrderStatusBadge';
 
 export function OrderDetailPage() {
   const { id = '' } = useParams();
@@ -23,45 +25,44 @@ export function OrderDetailPage() {
 
   return (
     <>
-      <h1>Order {order.orderNumber}</h1>
-      <p>
-        Placed <DateTime value={order.createdAt} />. Status: <strong>{order.status}</strong>
+      <Link className="back-link" to="/orders">
+        <Icon name="back" size={16} />
+        My orders
+      </Link>
+      <div className="page-title">
+        <h1>Order {order.orderNumber}</h1>
+        <OrderStatusBadge status={order.status} />
+      </div>
+      <p className="hint">
+        Placed <DateTime value={order.createdAt} />
       </p>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th className="number">Price</th>
-            <th className="number">Quantity</th>
-            <th className="number">Total</th>
-          </tr>
-        </thead>
-        <tbody>
+      <div className="with-summary">
+        <ul className="panel line-list">
           {order.items.map((item) => (
-            <tr key={item.productId}>
-              <td>
-                <Link to={`/products/${item.productId}`}>{item.productName}</Link>
-              </td>
-              <td className="number">
-                <Money amount={item.unitPrice} />
-              </td>
-              <td className="number">{item.quantity}</td>
-              <td className="number">
+            <li key={item.productId} className="line">
+              <div className="line-info">
+                <Link className="line-name" to={`/products/${item.productId}`}>
+                  {item.productName}
+                </Link>
+                <p className="hint">
+                  <Money amount={item.unitPrice} /> × {item.quantity}
+                </p>
+              </div>
+              <div className="line-end">
                 <Money amount={item.lineTotal} />
-              </td>
-            </tr>
+              </div>
+            </li>
           ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th colSpan={3}>Total</th>
-            <td className="number">
-              <Money amount={order.totalAmount} />
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-      <CancelOrder orderId={order.id} canCancel={order.status === 'Pending'} />
+        </ul>
+        <aside className="panel summary" aria-label="Order summary">
+          <h2>Order summary</h2>
+          <p className="summary-row summary-total">
+            <span>Total</span>
+            <Money amount={order.totalAmount} />
+          </p>
+          <CancelOrder orderId={order.id} canCancel={order.status === 'Pending'} />
+        </aside>
+      </div>
     </>
   );
 }
@@ -82,7 +83,7 @@ function CancelOrder({ orderId, canCancel }: { orderId: string; canCancel: boole
       {canCancel && (
         <button
           type="button"
-          className="button button-secondary"
+          className="button button-danger button-wide"
           disabled={isLoading}
           onClick={handleCancel}
         >

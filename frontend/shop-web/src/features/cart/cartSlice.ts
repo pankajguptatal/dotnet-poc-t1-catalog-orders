@@ -10,6 +10,8 @@ export type CartProduct = {
   name: string;
   unitPrice: number;
   stockQuantity: number; // as last seen; the server has the real number
+  imageUrl?: string | null; // optional: carts saved before we had photos don't have these two
+  categoryName?: string;
 };
 
 export type CartItem = CartProduct & { quantity: number };

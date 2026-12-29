@@ -2,124 +2,97 @@ import { Link } from 'react-router';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { EmptyMessage } from '../../components/EmptyMessage';
 import { Money } from '../../components/Money';
+import { ProductImage } from '../../components/ProductImage';
 import {
   cartCleared,
   getMaxQuantity,
   itemRemoved,
-  quantityChanged,
+  selectCartCount,
   selectCartItems,
   selectCartTotal,
   type CartItem,
 } from './cartSlice';
+import { QuantityStepper } from './QuantityStepper';
 
 export function CartPage() {
   const dispatch = useAppDispatch();
   const items = useAppSelector(selectCartItems);
+  const count = useAppSelector(selectCartCount);
   const total = useAppSelector(selectCartTotal);
 
   if (items.length === 0) {
     return (
-      <EmptyMessage>
+      <EmptyMessage icon="cart">
         <h1>Your cart is empty</h1>
-        <Link to="/">See all products</Link>
+        <Link className="button" to="/">
+          See all products
+        </Link>
       </EmptyMessage>
     );
   }
 
   return (
     <>
-      <h1>Cart</h1>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th className="number">Price</th>
-            <th>Quantity</th>
-            <th className="number">Total</th>
-            <th>
-              <span className="visually-hidden">Actions</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item) => (
-            <CartRow key={item.productId} item={item} />
-          ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th colSpan={3}>Total</th>
-            <td className="number">
-              <Money amount={total} />
-            </td>
-            <td />
-          </tr>
-        </tfoot>
-      </table>
-      <p className="hint">The final price is confirmed when you place the order.</p>
-      <div className="actions">
-        <Link className="button" to="/checkout">
-          Go to checkout
-        </Link>
-        <button
-          type="button"
-          className="button button-secondary"
-          onClick={() => dispatch(cartCleared())}
-        >
+      <div className="page-title">
+        <h1>Cart</h1>
+        <button type="button" className="text-button" onClick={() => dispatch(cartCleared())}>
           Clear cart
         </button>
+      </div>
+      <div className="with-summary">
+        <ul className="panel line-list">
+          {items.map((item) => (
+            <CartLine key={item.productId} item={item} />
+          ))}
+        </ul>
+        <aside className="panel summary" aria-label="Order summary">
+          <h2>Order summary</h2>
+          <p className="summary-row">
+            <span>Units</span>
+            <span>{count}</span>
+          </p>
+          <p className="summary-row summary-total">
+            <span>Total</span>
+            <Money amount={total} />
+          </p>
+          <Link className="button button-wide" to="/checkout">
+            Go to checkout
+          </Link>
+          <p className="hint">The final price is confirmed when you place the order.</p>
+        </aside>
       </div>
     </>
   );
 }
 
-function CartRow({ item }: { item: CartItem }) {
+function CartLine({ item }: { item: CartItem }) {
   const dispatch = useAppDispatch();
   const maxQuantity = getMaxQuantity(item.stockQuantity);
-  const quantities = Array.from({ length: maxQuantity }, (_, index) => index + 1); // 1, 2, ... max
   const isShort = item.quantity > maxQuantity; // the stock dropped after the item was added
 
   return (
-    <tr>
-      <td>
-        <Link to={`/products/${item.productId}`}>{item.name}</Link>
+    <li className="line">
+      <ProductImage imageUrl={item.imageUrl} categoryName={item.categoryName} />
+      <div className="line-info">
+        <Link className="line-name" to={`/products/${item.productId}`}>
+          {item.name}
+        </Link>
+        <p className="hint">
+          <Money amount={item.unitPrice} /> each
+        </p>
         {isShort && <p className="field-error">Only {maxQuantity} available</p>}
-      </td>
-      <td className="number">
-        <Money amount={item.unitPrice} />
-      </td>
-      <td>
-        {/* A list can only give valid numbers: no empty box, letters or -5 to handle. */}
-        <select
-          aria-label={`Quantity of ${item.name}`}
-          value={item.quantity}
-          onChange={(event) =>
-            dispatch(
-              quantityChanged({
-                productId: item.productId,
-                quantity: Number(event.target.value),
-              }),
-            )
-          }
-        >
-          {quantities.map((quantity) => (
-            <option key={quantity}>{quantity}</option>
-          ))}
-          {isShort && <option disabled>{item.quantity}</option>}
-        </select>
-      </td>
-      <td className="number">
+      </div>
+      <QuantityStepper item={item} />
+      <div className="line-end">
         <Money amount={item.unitPrice * item.quantity} />
-      </td>
-      <td>
         <button
           type="button"
-          className="button button-secondary"
+          className="text-button"
           onClick={() => dispatch(itemRemoved(item.productId))}
         >
           Remove<span className="visually-hidden">: {item.name}</span>
         </button>
-      </td>
-    </tr>
+      </div>
+    </li>
   );
 }

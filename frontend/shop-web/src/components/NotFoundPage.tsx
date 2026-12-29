@@ -1,10 +1,13 @@
 import { Link } from 'react-router';
+import { EmptyMessage } from './EmptyMessage';
 
 export function NotFoundPage({ title = 'Page not found' }: { title?: string }) {
   return (
-    <div className="message">
+    <EmptyMessage>
       <h1>{title}</h1>
-      <Link to="/">See all products</Link>
-    </div>
+      <Link className="button" to="/">
+        See all products
+      </Link>
+    </EmptyMessage>
   );
 }

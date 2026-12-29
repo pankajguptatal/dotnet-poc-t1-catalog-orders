@@ -25,7 +25,7 @@ export function AddToCartButton({ product }: { product: CartProduct }) {
   return (
     <button
       type="button"
-      className="button"
+      className="button button-wide"
       disabled={disabledReason !== undefined}
       onClick={() => dispatch(itemAdded(product))}
     >

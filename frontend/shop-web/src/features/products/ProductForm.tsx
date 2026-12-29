@@ -1,8 +1,12 @@
-import type { FormEvent, ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { getErrorMessage, getProblem } from '../../api/errors';
 import { useCreateProductMutation, useGetCategoriesQuery } from '../../api/shopApi';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { Money } from '../../components/Money';
+import { ProductImage } from '../../components/ProductImage';
+
+const emptyPreview = { name: '', price: 0, categoryId: '', imageUrl: '' };
 
 /**
  * Creates a product (US-04). The browser only checks that required fields are filled in; the rules live
@@ -12,6 +16,9 @@ export function ProductForm() {
   const navigate = useNavigate();
   const { data: categories, isError: categoriesFailed } = useGetCategoriesQuery();
   const [createProduct, { error, isLoading }] = useCreateProductMutation();
+
+  const [preview, setPreview] = useState(emptyPreview);
+  const previewCategory = categories?.find(({ id }) => id === preview.categoryId)?.name;
 
   const problem = getProblem(error);
   const fieldErrors: Record<string, string[] | undefined> = { ...problem?.errors };
@@ -23,9 +30,7 @@ export function ProductForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    // The inputs keep their own values; we read them once, here. No useState per field.
-    const form = new FormData(event.currentTarget);
-    const text = (name: string) => String(form.get(name) ?? '').trim();
+    const text = readForm(event.currentTarget);
 
     const result = await createProduct({
       createProductRequest: {
@@ -60,53 +65,97 @@ export function ProductForm() {
       <h1>New product</h1>
       {error && !hasFieldErrors && <ErrorMessage message={getErrorMessage(error)} />}
       {categoriesFailed && <ErrorMessage message="Categories could not be loaded." />}
-      <form className="form" onSubmit={(event) => void handleSubmit(event)}>
-        <Field name="sku" label="SKU" errors={fieldErrors.sku}>
-          <input {...controlProps('sku')} required />
-        </Field>
-        <Field name="name" label="Name" errors={fieldErrors.name}>
-          <input {...controlProps('name')} required />
-        </Field>
-        <Field name="description" label="Description (optional)" errors={fieldErrors.description}>
-          <textarea {...controlProps('description')} rows={3} />
-        </Field>
-        <Field name="price" label="Price (₹)" errors={fieldErrors.price}>
-          <input {...controlProps('price')} type="number" step="any" required />
-        </Field>
-        <Field name="stockQuantity" label="Stock quantity" errors={fieldErrors.stockQuantity}>
-          <input {...controlProps('stockQuantity')} type="number" step="1" required />
-        </Field>
-        <Field name="categoryId" label="Category" errors={fieldErrors.categoryId}>
-          <select {...controlProps('categoryId')} required>
-            <option value="">Choose a category</option>
-            {categories?.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field name="imageUrl" label="Image URL (optional)" errors={fieldErrors.imageUrl}>
-          <input {...controlProps('imageUrl')} />
-        </Field>
-        <button type="submit" className="button" disabled={isLoading}>
-          {isLoading ? 'Saving...' : 'Create product'}
-        </button>
-      </form>
+      <div className="with-summary">
+        <form
+          className="panel form"
+          onChange={(event) => setPreview(readPreview(event.currentTarget))}
+          onSubmit={(event) => void handleSubmit(event)}
+        >
+          <h2>Details</h2>
+          <Field name="name" label="Name" errors={fieldErrors.name}>
+            <input {...controlProps('name')} required />
+          </Field>
+          <Field name="sku" label="SKU" errors={fieldErrors.sku}>
+            <input {...controlProps('sku')} placeholder="EL-MOUSE-002" required />
+          </Field>
+          <Field name="categoryId" label="Category" errors={fieldErrors.categoryId}>
+            <select {...controlProps('categoryId')} required>
+              <option value="">Choose a category</option>
+              {categories?.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field
+            name="description"
+            label="Description (optional)"
+            errors={fieldErrors.description}
+            wide
+          >
+            <textarea {...controlProps('description')} rows={3} />
+          </Field>
+          <h2>Price and stock</h2>
+          <Field name="price" label="Price (₹)" errors={fieldErrors.price}>
+            <input {...controlProps('price')} type="number" step="any" required />
+          </Field>
+          <Field name="stockQuantity" label="Stock quantity" errors={fieldErrors.stockQuantity}>
+            <input {...controlProps('stockQuantity')} type="number" step="1" required />
+          </Field>
+          <h2>Photo</h2>
+          <Field name="imageUrl" label="Image URL (optional)" errors={fieldErrors.imageUrl} wide>
+            <input {...controlProps('imageUrl')} placeholder="https://..." />
+          </Field>
+          <button type="submit" className="button" disabled={isLoading}>
+            {isLoading ? 'Saving...' : 'Create product'}
+          </button>
+        </form>
+        <aside className="preview" aria-label="Preview">
+          <h2>Preview</h2>
+          <div className="product-card">
+            <div className="product-card-photo">
+              <ProductImage imageUrl={preview.imageUrl} categoryName={previewCategory} />
+            </div>
+            <div className="product-card-body">
+              <p className="product-category">{previewCategory ?? 'Category'}</p>
+              <p className="preview-name">{preview.name || 'Product name'}</p>
+              <Money amount={preview.price} />
+            </div>
+          </div>
+        </aside>
+      </div>
     </>
   );
+}
+
+/** The inputs keep their own values; this reads them when we need them. No useState per field. */
+function readForm(form: HTMLFormElement) {
+  const data = new FormData(form);
+  return (name: string) => String(data.get(name) ?? '').trim();
+}
+
+function readPreview(form: HTMLFormElement): typeof emptyPreview {
+  const text = readForm(form);
+  return {
+    name: text('name'),
+    price: Number(text('price')),
+    categoryId: text('categoryId'),
+    imageUrl: text('imageUrl'),
+  };
 }
 
 type FieldProps = {
   name: string;
   label: string;
   errors: string[] | undefined;
+  wide?: boolean;
   children: ReactNode;
 };
 
-function Field({ name, label, errors, children }: FieldProps) {
+function Field({ name, label, errors, wide = false, children }: FieldProps) {
   return (
-    <div className="field">
+    <div className={wide ? 'field field-wide' : 'field'}>
       <label htmlFor={name}>{label}</label>
       {children}
       {errors && (

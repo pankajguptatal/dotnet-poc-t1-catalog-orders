@@ -5,9 +5,9 @@ import type { GetProductsApiArg } from '../../api/shopApi.generated';
 import { EmptyMessage } from '../../components/EmptyMessage';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Pager } from '../../components/Pager';
-import { Spinner } from '../../components/Spinner';
 import { ProductCard } from './ProductCard';
 import { ProductFilters } from './ProductFilters';
+import { ProductGridSkeleton } from './ProductGridSkeleton';
 import { toProductsQuery } from './filterParams';
 
 export function ProductListPage() {
@@ -31,20 +31,22 @@ function ProductResults({ query }: { query: GetProductsApiArg }) {
     return <ErrorMessage message={getErrorMessage(error)} />;
   }
   if (!data) {
-    return <Spinner />;
+    return <ProductGridSkeleton />;
   }
   if (data.items.length === 0) {
     return (
       <EmptyMessage>
         <p>No products found.</p>
-        <Link to="/">See all products</Link>
+        <Link className="button" to="/">
+          See all products
+        </Link>
       </EmptyMessage>
     );
   }
 
   return (
     <div className={isFetching ? 'refreshing' : undefined} aria-busy={isFetching}>
-      <p>{data.totalCount} products</p>
+      <p className="hint">{data.totalCount.toLocaleString('en-IN')} products</p>
       <ul className="product-grid">
         {data.items.map((product) => (
           <li key={product.id}>

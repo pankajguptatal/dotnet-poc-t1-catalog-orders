@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { EmptyMessage } from '../../components/EmptyMessage';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { Money } from '../../components/Money';
+import { ProductImage } from '../../components/ProductImage';
 import {
   cartCleared,
   selectCartItems,
@@ -47,9 +48,11 @@ export function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <EmptyMessage>
+      <EmptyMessage icon="cart">
         <h1>Your cart is empty</h1>
-        <Link to="/">See all products</Link>
+        <Link className="button" to="/">
+          See all products
+        </Link>
       </EmptyMessage>
     );
   }
@@ -58,45 +61,42 @@ export function CheckoutPage() {
     <>
       <h1>Checkout</h1>
       {error && <OrderProblem error={error} items={items} />}
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th className="number">Quantity</th>
-            <th className="number">Total</th>
-          </tr>
-        </thead>
-        <tbody>
+      <div className="with-summary">
+        <ul className="panel line-list">
           {items.map((item) => (
-            <tr key={item.productId}>
-              <td>{item.name}</td>
-              <td className="number">{item.quantity}</td>
-              <td className="number">
+            <li key={item.productId} className="line">
+              <ProductImage imageUrl={item.imageUrl} categoryName={item.categoryName} />
+              <div className="line-info">
+                <span className="line-name">{item.name}</span>
+                <p className="hint">
+                  <Money amount={item.unitPrice} /> × {item.quantity}
+                </p>
+              </div>
+              <div className="line-end">
                 <Money amount={item.unitPrice * item.quantity} />
-              </td>
-            </tr>
+              </div>
+            </li>
           ))}
-        </tbody>
-        <tfoot>
-          <tr>
-            <th colSpan={2}>Total</th>
-            <td className="number">
-              <Money amount={total} />
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-      <div className="actions">
-        {/* Disabled while sending, so a double click can't place two orders. */}
-        <button
-          type="button"
-          className="button"
-          disabled={isLoading}
-          onClick={() => void handlePlaceOrder()}
-        >
-          {isLoading ? 'Placing order...' : 'Place order'}
-        </button>
-        <Link to="/cart">Change cart</Link>
+        </ul>
+        <aside className="panel summary" aria-label="Order summary">
+          <h2>Order summary</h2>
+          <p className="summary-row summary-total">
+            <span>Total</span>
+            <Money amount={total} />
+          </p>
+          {/* Disabled while sending, so a double click can't place two orders. */}
+          <button
+            type="button"
+            className="button button-wide"
+            disabled={isLoading}
+            onClick={() => void handlePlaceOrder()}
+          >
+            {isLoading ? 'Placing order...' : 'Place order'}
+          </button>
+          <Link className="text-button" to="/cart">
+            Change cart
+          </Link>
+        </aside>
       </div>
     </>
   );

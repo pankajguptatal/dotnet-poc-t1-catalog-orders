@@ -7,6 +7,7 @@ import { ErrorMessage } from '../../components/ErrorMessage';
 import { Money } from '../../components/Money';
 import { Pager } from '../../components/Pager';
 import { Spinner } from '../../components/Spinner';
+import { OrderStatusBadge } from './OrderStatusBadge';
 
 export function MyOrdersPage() {
   const [searchParams] = useSearchParams();
@@ -23,9 +24,11 @@ export function MyOrdersPage() {
   }
   if (data.items.length === 0) {
     return (
-      <EmptyMessage>
+      <EmptyMessage icon="orders">
         <h1>No orders here</h1>
-        <Link to="/">See all products</Link>
+        <Link className="button" to="/">
+          See all products
+        </Link>
       </EmptyMessage>
     );
   }
@@ -33,34 +36,22 @@ export function MyOrdersPage() {
   return (
     <div className={isFetching ? 'refreshing' : undefined} aria-busy={isFetching}>
       <h1>My orders</h1>
-      <table className="table">
-        <thead>
-          <tr>
-            <th>Order</th>
-            <th>Date</th>
-            <th className="number">Items</th>
-            <th className="number">Total</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.items.map((order) => (
-            <tr key={order.id}>
-              <td>
-                <Link to={`/orders/${order.id}`}>{order.orderNumber}</Link>
-              </td>
-              <td>
-                <DateTime value={order.createdAt} />
-              </td>
-              <td className="number">{order.itemCount}</td>
-              <td className="number">
-                <Money amount={order.totalAmount} />
-              </td>
-              <td>{order.status}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <ul className="order-list">
+        {data.items.map((order) => (
+          <li key={order.id} className="panel order-card">
+            <div>
+              {/* In the CSS this link covers the whole card. */}
+              <Link to={`/orders/${order.id}`}>{order.orderNumber}</Link>
+              <p className="hint">
+                <DateTime value={order.createdAt} /> · {order.itemCount}{' '}
+                {order.itemCount === 1 ? 'product' : 'products'}
+              </p>
+            </div>
+            <OrderStatusBadge status={order.status} />
+            <Money amount={order.totalAmount} />
+          </li>
+        ))}
+      </ul>
       <Pager page={data.page} totalPages={data.totalPages} />
     </div>
   );

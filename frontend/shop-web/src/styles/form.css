@@ -1,0 +1,90 @@
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.25rem;
+  align-items: start;
+  padding: 1.5rem;
+}
+
+.form h2,
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+.form h2 {
+  margin: 0;
+}
+
+.form h2:not(:first-child) {
+  padding-top: 1.25rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.form .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  background: var(--surface);
+  border: 1px solid #cbd0d9;
+  border-radius: var(--radius-small);
+  transition:
+    border-color var(--speed),
+    box-shadow var(--speed);
+}
+
+.field :is(input, select, textarea):focus {
+  border-color: var(--accent);
+  outline: 0;
+  box-shadow: 0 0 0 3px #c7d2fe;
+}
+
+.field [aria-invalid='true'] {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--danger);
+}
+
+.preview {
+  position: sticky;
+  top: 90px;
+}
+
+.preview .product-card {
+  height: auto;
+}
+
+.preview-name {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 560px) {
+  .form {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+  }
+}

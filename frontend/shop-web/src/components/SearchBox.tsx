@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { withFilter } from '../features/products/filterParams';
+import { Icon } from './Icon';
 
 const DEBOUNCE_MS = 300;
 
@@ -65,9 +66,11 @@ export function SearchBox() {
         type="search"
         value={term}
         onChange={(event) => handleChange(event.target.value)}
-        placeholder="Mouse, keyboard..."
+        placeholder="Search for a mouse, a book, a lamp..."
       />
-      <button type="submit">Search</button>
+      <button type="submit" aria-label="Search">
+        <Icon name="search" />
+      </button>
     </form>
   );
 }

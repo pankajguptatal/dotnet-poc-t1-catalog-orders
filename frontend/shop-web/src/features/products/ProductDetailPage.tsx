@@ -1,9 +1,11 @@
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { getErrorMessage, getHttpStatus } from '../../api/errors';
 import { useGetProductByIdQuery } from '../../api/shopApi';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { Icon } from '../../components/Icon';
 import { Money } from '../../components/Money';
 import { NotFoundPage } from '../../components/NotFoundPage';
+import { ProductImage } from '../../components/ProductImage';
 import { Spinner } from '../../components/Spinner';
 import { AddToCartButton } from '../cart/AddToCartButton';
 import { StockBadge } from './StockBadge';
@@ -26,21 +28,35 @@ export function ProductDetailPage() {
   }
 
   return (
-    <article className="product-detail">
-      <p className="product-category">{product.category.name}</p>
-      <h1>{product.name}</h1>
-      <Money amount={product.price} />
-      <StockBadge status={product.stockStatus} quantity={product.stockQuantity} />
-      {product.description && <p>{product.description}</p>}
-      <p>SKU: {product.sku}</p>
-      <AddToCartButton
-        product={{
-          productId: product.id,
-          name: product.name,
-          unitPrice: product.price,
-          stockQuantity: product.stockQuantity,
-        }}
-      />
-    </article>
+    <>
+      <Link className="back-link" to="/">
+        <Icon name="back" size={16} />
+        All products
+      </Link>
+      <article className="panel product-detail">
+        <ProductImage imageUrl={product.imageUrl} categoryName={product.category.name} />
+        <div>
+          <p className="product-category">{product.category.name}</p>
+          <h1>{product.name}</h1>
+          <StockBadge status={product.stockStatus} quantity={product.stockQuantity} />
+          <p className="product-detail-price">
+            <Money amount={product.price} />
+            <span className="hint">Tax included</span>
+          </p>
+          {product.description && <p>{product.description}</p>}
+          <p className="hint">SKU: {product.sku}</p>
+          <AddToCartButton
+            product={{
+              productId: product.id,
+              name: product.name,
+              unitPrice: product.price,
+              stockQuantity: product.stockQuantity,
+              imageUrl: product.imageUrl,
+              categoryName: product.category.name,
+            }}
+          />
+        </div>
+      </article>
+    </>
   );
 }
