@@ -33,10 +33,12 @@ public sealed class CreateProductRequestValidator : AbstractValidator<CreateProd
             .GreaterThan(0)
             .LessThanOrEqualTo(Product.MaxPrice)
             .PrecisionScale(10, 2, ignoreTrailingZeros: true)  // at most 2 decimal places (₹10.99, not ₹10.999)
-            .WithMessage($"Price must be greater than 0 and at most {Product.MaxPrice}, with at most 2 decimal places.");
+            .WithMessage($"Price must be greater than 0 and at most {Product.MaxPrice}, with at most 2 decimal places.")
+            .WithName("Price");                                // the name used in messages; the UI shows them to the user
 
         RuleFor(r => r.StockQuantity)
-            .InclusiveBetween(0, Product.MaxStock);
+            .InclusiveBetween(0, Product.MaxStock)
+            .WithName("Stock quantity");
 
         RuleFor(r => r.CategoryId)
             .NotEmpty()
