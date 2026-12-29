@@ -474,10 +474,12 @@ src/
   app/            store.ts, hooks.ts (typed useAppDispatch/useAppSelector)
   api/            emptyApi.ts, shopApi.generated.ts (RTK Query codegen from OpenAPI), shopApi.ts (our tag rules), errors.ts
   features/
-    products/     ProductListPage, ProductDetailPage, ProductCard, ProductFilters, ProductForm (admin)
-    cart/         cartSlice.ts, cartStorage.ts, CartPage, CartBadge, AddToCartButton
-    orders/       CheckoutPage, OrderConfirmationPage, MyOrdersPage, OrderDetailPage
-  components/     Layout, Pager, Spinner, ErrorMessage, Money
+    products/     ProductListPage, ProductDetailPage, ProductCard, ProductFilters, ProductGridSkeleton, ProductForm (admin)
+    cart/         cartSlice.ts, cartStorage.ts, CartPage, CartBadge, QuantityStepper, AddToCartButton
+    orders/       CheckoutPage, OrderConfirmationPage, MyOrdersPage, OrderDetailPage, OrderStatusBadge
+  components/     Layout, Pager, Spinner, ErrorMessage, Money, Icon, ProductImage
+  styles/         base.css (design variables, buttons, badges), then one file per area
+public/images/products/   demo photos + CREDITS.md
   test/           msw handlers, render helper with store + router
 ```
 
@@ -486,6 +488,8 @@ src/
 - Generated client: `npm run codegen` reads `http://localhost:5080/swagger/v1/swagger.json` and writes typed hooks such as `useGetProductsQuery`. Re-run after API changes.
 - Vite dev proxy: `/api` → `http://localhost:5080`, so no CORS in development.
 - Cart persisted to `localStorage` with a small store subscriber.
+- Styling: plain CSS with variables, no framework or component library. Phone layouts start at 900 px and 560 px.
+- Photos: `imageUrl` from the API; the category's icon when it is missing or fails to load.
 - Know the TanStack Query equivalent: `useQuery({ queryKey: ['products', filters], queryFn })` ≈ RTK Query endpoint; `invalidateQueries` ≈ tag invalidation.
 
 ### 8.2 Week 3: micro-frontends

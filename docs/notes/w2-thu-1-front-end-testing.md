@@ -61,6 +61,7 @@ Otherwise one test's cart or cached products would show up in the next. That is 
 | `SearchBox.test.tsx` | Typing "mouse" sends one search, not five |
 | `CheckoutPage.test.tsx` | A 409 names the product; success clears the cart and sends no prices |
 | `ProductForm.test.tsx` | A server error appears at its field |
+| `ProductImage.test.tsx` | No photo, or a broken one, shows the icon |
 | `cartSlice.test.ts` | Quantity limits and saving. Plain functions, so no rendering |
 
 **A test is only useful if it can fail.** To check, set `DEBOUNCE_MS` to `0` in `SearchBox.tsx`, run `npm test`, see it

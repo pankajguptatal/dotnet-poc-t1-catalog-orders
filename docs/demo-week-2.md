@@ -34,7 +34,7 @@ cd frontend/shop-web; npm install; npm run dev   # terminal 2
 3. Shopper A: open the cart and refresh. The cart is still there.
 4. Shopper B: add **1** keyboard, check out, place the order. Confirmation with an order number.
 5. Shopper A: check out and place the order → **"Mechanical Keyboard: you asked for 3, 2 available"**. Nothing was ordered.
-6. Shopper A: "Change your cart" → choose 2 → place the order. The cart is now empty.
+6. Shopper A: "Change your cart" → press **−** once → place the order. The cart is now empty.
 7. My orders: the new order is first. Open it, cancel it: the status changes and the button goes.
 
 There is no sign-in yet, so both windows see the same orders. That comes in Week 3.
@@ -51,7 +51,7 @@ There is no sign-in yet, so both windows see the same orders. That comes in Week
 npm test
 ```
 
-"18 tests. They use the page as a person would. Only the server is replaced."
+"20 tests. They use the page as a person would. Only the server is replaced."
 
 ## 8:45–10:00 · Design choices (pick 2)
 
@@ -61,6 +61,8 @@ npm test
 | Why is only the cart in a slice? | The browser owns the cart. Products belong to the server; we only cache them |
 | Can a user change prices in the browser? | It has no effect: only product id and quantity are sent |
 | How do UI and API stay in step? | `npm run codegen` generates the client from Swagger; a changed field breaks the build |
+| Where do the photos come from? | Free-licence photos stored in the project; credits are linked at the bottom of every page. No photo: the category's icon |
+| Why no CSS framework? | A few small CSS files with shared variables: change `--accent` and the whole shop changes colour |
 | Why not React 19 or React Router 8? | The training stack says React 18, and Router 8 needs React 19 |
 
 ## Be upfront about
