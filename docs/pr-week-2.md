@@ -25,8 +25,6 @@ The React shop for ShopLite (`frontend/shop-web`), tasks T2.03–T2.21 in `docs/
 New packages, all in the planned stack: `@reduxjs/toolkit`, `react-redux`, `react-router`, and for development
 `@rtk-query/codegen-openapi`, `vitest`, `@testing-library/*`, `msw`, `jsdom` (the simulated browser Vitest needs).
 
-**Builds on the Week 1 PR.** Merge that one first.
-
 ## How to run / test
 ```powershell
 docker compose up -d postgres

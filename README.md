@@ -7,7 +7,7 @@ Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, Re
 
 | Week | Theme | Demo | Status |
 |---|---|---|---|
-| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | Ready for review |
+| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | Merged ([PR #1](https://github.com/pankajguptatal/dotnet-poc-t1-catalog-orders/pull/1)) |
 | 2 | React + TS UI, RTK Query, end-to-end order flow | Thu 31 Dec 2026 | In progress |
 | 3 | Microservices + YARP gateway, JWT, Redis, Aspire, Module Federation | Fri 8 Jan 2027 | Not started |
 | 4 | OpenTelemetry, health checks, resilience, Docker Compose, CI | Fri 15 Jan 2027 | Not started |
