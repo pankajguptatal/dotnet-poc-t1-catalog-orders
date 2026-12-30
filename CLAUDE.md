@@ -4,7 +4,7 @@
 ShopLite: Product Catalog & Orders. 4-week .NET training POC. The trainee must be able to explain every line, so prefer clear, idiomatic code over clever code.
 
 ## Stack
-- .NET 8 (net8.0), C# latest, nullable enabled, warnings as errors
+- .NET 10 (net10.0), C# latest, nullable enabled, warnings as errors
 - ASP.NET Core: Catalog via minimal APIs + OpenAPI; Orders via FastEndpoints
 - EF Core + Npgsql (PostgreSQL); migrations live in each service project
 - Tests: MSTest + NSubstitute (unit), WebApplicationFactory (integration)

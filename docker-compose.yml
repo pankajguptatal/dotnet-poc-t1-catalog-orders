@@ -1,0 +1,29 @@
+# Local infrastructure for ShopLite.
+# Week 1: only PostgreSQL. Week 4: the whole system (services, gateway, UI, Redis).
+#
+# Usage:
+#   copy .env.example .env          (once; then edit the password if you like)
+#   docker compose up -d postgres
+#   docker compose ps               (STATUS should become "healthy")
+services:
+  postgres:
+    image: postgres:16
+    container_name: shoplite-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shoplite}
+      # No default on purpose: the password comes from .env (git-ignored), never from this file.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example to .env)}
+      POSTGRES_DB: ${POSTGRES_DB:-shoplite}
+    ports:
+      # Host port 5433 (not the usual 5432) so it never clashes with a PostgreSQL installed directly on Windows.
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data  # named volume: data survives "docker compose down" (use "down -v" to wipe)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-shoplite} -d ${POSTGRES_DB:-shoplite}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

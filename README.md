@@ -1,20 +1,29 @@
 # ShopLite: Product Catalog & Orders
 
 Training POC for the 4-week .NET Trainee Program (Trainee 1: Pankaj Gupta).
-Micro-frontends + microservices: .NET 8, ASP.NET Core, EF Core + PostgreSQL, React 18 + TypeScript, Redis, .NET Aspire, Docker, GitHub Actions.
+Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, React 18 + TypeScript, Redis, .NET Aspire, Docker, GitHub Actions.
 
 ## Status
 
 | Week | Theme | Demo | Status |
 |---|---|---|---|
-| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | In progress |
+| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | Ready for review |
 | 2 | React + TS UI, RTK Query, end-to-end order flow | Thu 31 Dec 2026 | Not started |
 | 3 | Microservices + YARP gateway, JWT, Redis, Aspire, Module Federation | Fri 8 Jan 2027 | Not started |
 | 4 | OpenTelemetry, health checks, resilience, Docker Compose, CI | Fri 15 Jan 2027 | Not started |
 
+## Docs
+
+- [PRD](docs/PRD.md): what we build and why (user stories, acceptance criteria)
+- [TRD](docs/TRD.md): how we build it (architecture, data model, APIs, decisions)
+- [Task plan](docs/TASKS.md): day-by-day learn + build checklist
+- [Week 1 review](docs/review-week-1.md): reviewer questions, answers and latency measurements
+- [Choosing an API framework](docs/fastendpoints-vs-minimal-apis.md): minimal APIs, FastEndpoints, controllers and others
+- [Claude cost](docs/claude-cost.md): daily and weekly AI cost, updated automatically
+
 ## Prerequisites
 
-- .NET SDK 8 or later (with the .NET 8 runtime)
+- .NET SDK 10 or later (with the .NET 10 runtime)
 - Node.js LTS
 - Docker Desktop
 - Git + GitHub CLI
@@ -23,14 +32,45 @@ Run `./setup.ps1` once to check / install these.
 
 ## Run locally
 
-> Filled in as each week lands. Must work from a clean clone.
+```powershell
+# 1. Local settings (once)
+copy .env.example .env                       # set POSTGRES_PASSWORD inside .env
+dotnet user-secrets set "ConnectionStrings:ShopLite" "Host=localhost;Port=5433;Database=shoplite;Username=shoplite;Password=<same as .env>" --project src/ShopLite.Api
 
-```bash
-# Week 1 (planned)
+# 2. Start PostgreSQL
 docker compose up -d postgres
-dotnet ef database update --project src/Catalog.Api
-dotnet run --project src/Catalog.Api
-# Swagger: https://localhost:<port>/swagger
+docker compose ps                            # wait until STATUS shows "healthy"
+
+# 3. Run the API (Development: applies migrations and seeds 5 categories + 2,050 products on startup)
+dotnet run --project src/ShopLite.Api
+```
+
+- Swagger UI: http://localhost:5080/swagger (OpenAPI JSON: `/swagger/v1/swagger.json`)
+- Health: http://localhost:5080/health
+
+### Endpoints (Week 1)
+
+| Method | Route | What |
+|---|---|---|
+| GET | `/api/products?search&categoryId&minPrice&maxPrice&sort&page&pageSize` | Search, filter, sort, page |
+| GET | `/api/products/{id}` | Product details |
+| POST | `/api/products` | Create product (400 validation, 409 duplicate SKU) |
+| GET | `/api/categories` | Categories with product counts |
+| POST | `/api/orders` | Place order (404 unknown product, 409 insufficient stock) |
+| GET | `/api/orders` | My orders, newest first |
+| GET | `/api/orders/{id}` | One of my orders |
+| POST | `/api/orders/{id}/cancel` | Cancel a Pending order (stock is released) |
+
+Database changes (developers):
+
+```powershell
+# Catalog module
+dotnet ef migrations add <Name> --project src/ShopLite.Api --context CatalogDbContext --output-dir Catalog/Data/Migrations
+# Orders module
+dotnet ef migrations add <Name> --project src/ShopLite.Api --context OrdersDbContext --output-dir Orders/Data/Migrations
+# apply (also happens automatically on startup in Development)
+dotnet ef database update --project src/ShopLite.Api --context CatalogDbContext
+dotnet ef database update --project src/ShopLite.Api --context OrdersDbContext
 ```
 
 ## Run tests
@@ -45,7 +85,7 @@ dotnet test
 src/        .NET services (Catalog, Orders, Gateway, AppHost)
 tests/      unit + integration tests
 frontend/   React shell + remotes (Vite)
-docs/       architecture notes, diagrams, demo scripts
+docs/       PRD, TRD, task plan, demo scripts
 ```
 
 ## Working agreement
