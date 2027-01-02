@@ -16,6 +16,7 @@ Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, Re
 
 - [PRD](docs/PRD.md): what we build and why (user stories, acceptance criteria)
 - [TRD](docs/TRD.md): how we build it (architecture, data model, APIs, decisions)
+- [Week 2 learning notes](docs/notes/w2-0-start-here.md): React and front-end basics for backend developers, using this app
 - [Task plan](docs/TASKS.md): day-by-day learn + build checklist
 - [Week 1 review](docs/review-week-1.md): reviewer questions, answers and latency measurements
 - [Choosing an API framework](docs/fastendpoints-vs-minimal-apis.md): minimal APIs, FastEndpoints, controllers and others

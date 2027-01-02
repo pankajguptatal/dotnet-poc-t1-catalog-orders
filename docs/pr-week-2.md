@@ -1,6 +1,6 @@
-# PR draft: Week 2: React UI end to end
+# PR: Week 2: React UI end to end
 
-<!-- Draft only. Copy into GitHub when the PR is raised. -->
+<!-- The text of the GitHub PR description. -->
 
 ## What
 The React shop for ShopLite (`frontend/shop-web`), tasks T2.03–T2.21 in `docs/TASKS.md`.
@@ -11,6 +11,7 @@ The React shop for ShopLite (`frontend/shop-web`), tasks T2.03–T2.21 in `docs/
 - My orders, order detail, cancel (US-09, US-10)
 - Product photos with an icon fallback; layouts for desktop and phone
 - 20 front-end tests
+- Learning notes for backend developers new to React: start at `docs/notes/w2-0-start-here.md`
 
 ## Why / design notes
 - **Generated API client:** `npm run codegen` builds typed hooks from Swagger, so an API change breaks the build, not the page.
@@ -27,9 +28,13 @@ New packages, all in the planned stack: `@reduxjs/toolkit`, `react-redux`, `reac
 
 ## How to run / test
 ```powershell
+copy .env.example .env      # set POSTGRES_PASSWORD
 docker compose up -d postgres
-dotnet run --project src/ShopLite.Api
-cd frontend/shop-web
+dotnet user-secrets set "ConnectionStrings:ShopLite" "Host=localhost;Port=5433;Database=shoplite;Username=shoplite;Password=<.env value>" --project src/ShopLite.Api
+dotnet test ShopLite.slnx
+dotnet run --project src/ShopLite.Api     # terminal 1: migrates + seeds
+
+cd frontend/shop-web                      # terminal 2
 npm install
 npm run dev          # http://localhost:5173
 npm test
@@ -41,13 +46,12 @@ npm run build
 See "What it looks like" in the README.
 
 ## AI-assisted parts
-<!-- Complete this yourself before raising the PR: what you reviewed, ran and changed. -->
 Claude (AI assistant) wrote most of the code, tests and notes. Details per day and file: `docs/ai-assisted.md`.
 
 ## Checklist
-- [ ] Builds with no warnings (`dotnet build`, `npm run build`, `npm run lint`)
-- [ ] Tests passing (`dotnet test`, `npm test`)
-- [ ] README run steps updated
-- [ ] No secrets or client data committed
+- [x] Builds with no warnings (`dotnet build`, `npm run build`, `npm run lint`)
+- [x] Tests passing (`dotnet test`, `npm test`)
+- [x] README run steps updated
+- [x] No secrets or client data committed
 - [ ] Trainee Tracker updated (status + PR link)
 - [ ] Peer review requested (Vasantha)
