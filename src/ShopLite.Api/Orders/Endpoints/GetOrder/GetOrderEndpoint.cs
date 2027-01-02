@@ -15,7 +15,7 @@ public sealed class GetOrderEndpoint(OrderService orderService)
     {
         Get("/orders/{id:guid}");
         AllowAnonymous();
-        Tags("Orders");
+        Description(b => b.WithName("GetOrderById").WithTags("Orders"));   // name and group in Swagger and the generated UI client
         Summary(s => s.Summary = "Get one of my orders");
     }
 

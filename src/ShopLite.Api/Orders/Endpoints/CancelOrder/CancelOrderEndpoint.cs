@@ -24,7 +24,7 @@ public sealed class CancelOrderEndpoint(OrderService orderService)
     {
         Post("/orders/{id:guid}/cancel");
         AllowAnonymous();
-        Tags("Orders");
+        Description(b => b.WithName("CancelOrder").WithTags("Orders"));   // name and group in Swagger and the generated UI client
         Summary(s =>
         {
             s.Summary = "Cancel one of my orders";

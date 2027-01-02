@@ -7,8 +7,8 @@ Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, Re
 
 | Week | Theme | Demo | Status |
 |---|---|---|---|
-| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | Ready for review |
-| 2 | React + TS UI, RTK Query, end-to-end order flow | Thu 31 Dec 2026 | Not started |
+| 1 | Catalog API + EF Core/PostgreSQL + Orders (FastEndpoints) + unit tests | Thu 24 Dec 2026 | Merged ([PR #1](https://github.com/pankajguptatal/dotnet-poc-t1-catalog-orders/pull/1)) |
+| 2 | React + TS UI, RTK Query, end-to-end order flow | Thu 31 Dec 2026 | In progress |
 | 3 | Microservices + YARP gateway, JWT, Redis, Aspire, Module Federation | Fri 8 Jan 2027 | Not started |
 | 4 | OpenTelemetry, health checks, resilience, Docker Compose, CI | Fri 15 Jan 2027 | Not started |
 
@@ -16,9 +16,11 @@ Micro-frontends + microservices: .NET 10, ASP.NET Core, EF Core + PostgreSQL, Re
 
 - [PRD](docs/PRD.md): what we build and why (user stories, acceptance criteria)
 - [TRD](docs/TRD.md): how we build it (architecture, data model, APIs, decisions)
+- [Week 2 learning notes](docs/notes/w2-0-start-here.md): React and front-end basics for backend developers, using this app
 - [Task plan](docs/TASKS.md): day-by-day learn + build checklist
 - [Week 1 review](docs/review-week-1.md): reviewer questions, answers and latency measurements
 - [Choosing an API framework](docs/fastendpoints-vs-minimal-apis.md): minimal APIs, FastEndpoints, controllers and others
+- [Week 2 demo script](docs/demo-week-2.md)
 - [Claude cost](docs/claude-cost.md): daily and weekly AI cost, updated automatically
 
 ## Prerequisites
@@ -48,6 +50,24 @@ dotnet run --project src/ShopLite.Api
 - Swagger UI: http://localhost:5080/swagger (OpenAPI JSON: `/swagger/v1/swagger.json`)
 - Health: http://localhost:5080/health
 
+Then start the UI in a second terminal:
+
+```powershell
+cd frontend/shop-web
+npm install
+npm run dev                                  # http://localhost:5173 (forwards /api to the API on 5080)
+```
+
+After changing the API, run `npm run codegen` (with the API running) to generate the typed client again.
+
+### What it looks like
+
+| Search and add to cart | Not enough stock at checkout |
+|---|---|
+| ![Product list with search results](docs/images/week2-products.png) | ![Checkout naming the product that is short](docs/images/week2-not-enough-stock.png) |
+
+![My orders](docs/images/week2-my-orders.png)
+
 ### Endpoints (Week 1)
 
 | Method | Route | What |
@@ -75,8 +95,10 @@ dotnet ef database update --project src/ShopLite.Api --context OrdersDbContext
 
 ## Run tests
 
-```bash
-dotnet test
+```powershell
+dotnet test                                  # API
+cd frontend/shop-web
+npm test                                     # UI (needs no API or database)
 ```
 
 ## Repository layout

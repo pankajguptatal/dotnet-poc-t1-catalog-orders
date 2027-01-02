@@ -85,6 +85,7 @@ builder.Services.SwaggerDocument(options =>
         settings.DocumentName = "v1";
         settings.Title = "ShopLite API";
         settings.Version = "v1";
+        settings.SchemaSettings.SchemaProcessors.Add(new RequiredPropertiesSchemaProcessor());
     };
     options.ShortSchemaNames = true;           // "ProductDto" instead of "ShopLite.Api.Catalog.Contracts.ProductDto"
     options.AutoTagPathSegmentIndex = 0;       // use our explicit tags (Products, Categories, Orders)

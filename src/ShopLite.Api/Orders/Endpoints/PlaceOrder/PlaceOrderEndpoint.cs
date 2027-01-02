@@ -21,7 +21,7 @@ public sealed class PlaceOrderEndpoint(OrderService orderService)
     {
         Post("/orders");            // + global prefix "api" → POST /api/orders
         AllowAnonymous();           // FastEndpoints is secure by default; Week 3 replaces this with a Shopper policy
-        Tags("Orders");
+        Description(b => b.WithName("PlaceOrder").WithTags("Orders"));   // name and group in Swagger and the generated UI client
         Summary(s =>
         {
             s.Summary = "Place an order";

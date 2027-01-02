@@ -19,7 +19,7 @@ namespace ShopLite.Api.Catalog.Data;
 /// </remarks>
 public static class CatalogBulkSeeder
 {
-    private const string SkuPrefix = "GEN-";
+    internal const string SkuPrefix = "GEN-";
 
     private static readonly string[] Styles =
         ["Classic", "Compact", "Deluxe", "Eco", "Essential", "Premium", "Pro", "Smart", "Travel", "Ultra"];

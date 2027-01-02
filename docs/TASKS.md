@@ -119,10 +119,10 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.02 React + TypeScript: typing props, events, `useState<T>`, discriminated unions for loading/error/data. Skip: class components, CRA, Next.js.
 
 **Build (3.5 h)**
-- [ ] T2.03 `npm create vite@latest shop-web -- --template react-ts` in `frontend/`; ESLint + Prettier; strict TS (0.5 h)
-- [ ] T2.04 Layout: header (logo, search box, cart badge), main area (1 h)
-- [ ] T2.05 Product list page with a temporary `fetch` to `/api/products` (replaced Wednesday); `ProductCard` with price formatting (`Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`) and stock status (1.5 h) (US-01)
-- [ ] T2.06 Vite dev proxy `/api` → `http://localhost:5080` (0.5 h)
+- [x] T2.03 `npm create vite@latest shop-web -- --template react-ts` in `frontend/`; ESLint + Prettier; strict TS (0.5 h)
+- [x] T2.04 Layout: header (logo, search box, cart badge), main area (1 h)
+- [x] T2.05 Product list page with a temporary `fetch` to `/api/products` (replaced Wednesday); `ProductCard` with price formatting (`Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })`) and stock status (1.5 h) (US-01)
+- [x] T2.06 Vite dev proxy `/api` → `http://localhost:5080` (0.5 h)
 
 ### Tue 29 Dec: Vite + React Router
 
@@ -130,10 +130,10 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.07 Vite: env vars (`import.meta.env`), proxy, build output. React Router: routes, nested layouts, `useParams`, `useSearchParams`, `useNavigate`. Skip: SSR / framework mode.
 
 **Build (4.5 h)**
-- [ ] T2.08 Routes: `/` (products), `/products/:id`, `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/admin/products/new`, `/admin/products/:id/edit`, `*` (not found) (1 h)
-- [ ] T2.09 Filters in the URL (`?search=&categoryId=&sort=&page=`) so a filtered page can be shared/refreshed; pager component (1.5 h) (US-02)
-- [ ] T2.10 Product detail page with 404 state (1 h) (US-03)
-- [ ] T2.11 Loading, empty and error components used on every page (1 h)
+- [x] T2.08 Routes: `/` (products), `/products/:id`, `/cart`, `/checkout`, `/orders`, `/orders/:id`, `/admin/products/new`, `/admin/products/:id/edit`, `*` (not found) (1 h)
+- [x] T2.09 Filters in the URL (`?search=&categoryId=&sort=&page=`) so a filtered page can be shared/refreshed; pager component (1.5 h) (US-02)
+- [x] T2.10 Product detail page with 404 state (1 h) (US-03)
+- [x] T2.11 Loading, empty and error components used on every page (1 h)
 
 ### Wed 30 Dec: Redux Toolkit + RTK Query + generated client
 
@@ -141,11 +141,11 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.12 RTK quick start: `configureStore`, `createSlice`, typed hooks. RTK Query: `createApi`, queries vs mutations, `providesTags` / `invalidatesTags`. Read the TanStack Query overview to know the equivalent. Skip: legacy Redux, sagas.
 
 **Build (4.5 h)**
-- [ ] T2.13 `@rtk-query/codegen-openapi` config; `npm run codegen` from the API's swagger.json; replace Monday's `fetch` with generated hooks (1 h)
-- [ ] T2.14 Cart slice: add, change quantity, remove, clear; persisted to localStorage; cart page with totals (1 h) (US-07)
-- [ ] T2.15 Checkout → `POST /api/orders`; show 409 shortages clearly; confirmation page with order number; clear cart (1 h) (US-08)
-- [ ] T2.16 My orders list + order detail + cancel button (0.5 h) (US-09, US-10)
-- [ ] T2.17 Admin create/edit product form with server validation errors shown per field (1 h) (US-04, US-05)
+- [x] T2.13 `@rtk-query/codegen-openapi` config; `npm run codegen` from the API's swagger.json; replace Monday's `fetch` with generated hooks (1 h)
+- [x] T2.14 Cart slice: add, change quantity, remove, clear; persisted to localStorage; cart page with totals (1 h) (US-07)
+- [x] T2.15 Checkout → `POST /api/orders`; show 409 shortages clearly; confirmation page with order number; clear cart (1 h) (US-08)
+- [x] T2.16 My orders list + order detail + cancel button (0.5 h) (US-09, US-10)
+- [x] T2.17 Admin create/edit product form with server validation errors shown per field (1 h) (US-04). **Create only:** edit moves to Week 3 with its API (T1.20, US-05)
 
 **End of day check:** full flow works by hand; creating a product makes it appear in the list without a refresh (tag invalidation).
 
@@ -155,18 +155,18 @@ Day-by-day backlog for the training program. Each day = ~6 hours: **Learn** (tim
 - [ ] T2.18 Vitest + RTL: query by role/label, `userEvent`, `findBy*` for async; MSW request handlers. Skip: snapshot-only tests, Enzyme, Cypress.
 
 **Build (2.5 h)**
-- [ ] T2.19 Test setup: `renderWithProviders` (store + router), MSW server in `setupTests.ts` (0.5 h)
-- [ ] T2.20 Tests (4+): (1.5 h)
+- [x] T2.19 Test setup: `renderWithProviders` (store + router), MSW server in `setupTests.ts` (0.5 h)
+- [x] T2.20 Tests (4+): (1.5 h)
   - product list renders items from the API
   - typing in search calls the API with `search=` (debounced)
   - "Add to cart" updates the cart badge
   - checkout shows the "insufficient stock" message on a 409
   - (bonus) out-of-stock product has a disabled Add button
-- [ ] T2.21 README: frontend run steps, `npm test`, screenshots (0.5 h)
+- [x] T2.21 README: frontend run steps, `npm test`, screenshots (0.5 h)
 
 **PR (by 12 PM)**
 - [ ] T2.22 PR "Week 2: React UI end to end"; Tracker updated; review Vasantha's PR
-- [ ] T2.23 `docs/demo-week-2.md`: browse → search/filter → detail → add 2 items → checkout → My orders → cancel; admin creates a product and it appears; run `npm test`
+- [x] T2.23 `docs/demo-week-2.md`: browse → search/filter → detail → add 2 items → checkout → My orders → cancel; admin creates a product and it appears; run `npm test`
 
 ---
 

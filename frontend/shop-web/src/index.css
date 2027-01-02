@@ -1,0 +1,6 @@
+/* One file per part of the shop. base.css must stay first: the others use its variables. */
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/products.css';
+@import './styles/cart-orders.css';
+@import './styles/form.css';

@@ -16,7 +16,7 @@ public sealed class ListMyOrdersEndpoint(OrderService orderService)
     {
         Get("/orders");
         AllowAnonymous();
-        Tags("Orders");
+        Description(b => b.WithName("GetMyOrders").WithTags("Orders"));   // name and group in Swagger and the generated UI client
         Summary(s => s.Summary = "List my orders (newest first)");
     }
 

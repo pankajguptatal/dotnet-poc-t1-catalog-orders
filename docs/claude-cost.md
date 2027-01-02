@@ -21,11 +21,12 @@ starts and after replies, at most once an hour. Nobody has to run `/usage` by ha
 
 | Week starting | Tokens | Estimated cost (USD) |
 |---|---|---|
-| 2026-12-28 | 2,767,207 | 3.83 |
+| 2026-12-28 | 25,700,031 | 23.15 |
 
 ### By day
 
 | Date | Tokens | Estimated cost (USD) |
 |---|---|---|
-| 2026-12-29 | 2,767,207 | 3.83 |
+| 2026-12-29 | 23,680,032 | 16.90 |
+| 2026-12-30 | 2,019,999 | 6.25 |
 <!-- usage:end -->
